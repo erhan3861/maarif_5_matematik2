@@ -1,0 +1,220 @@
+<!-- ============================================
+   🧠 ZİHİN DEDEKTİFİ - Basitleştirilmiş Kod
+   📚 Konu: İşlem Yapmadan Tahmin Stratejileri
+   🎯 Kazanım: MAT.5.1.2
+   ============================================ -->
+
+<!-- 📖 Bu kod, terazi simülasyonuyla tahmin oyunudur.
+   Öğrenci yuvarlama stratejisiyle işlem yapmadan
+   hangi tarafın büyük olduğunu tahmin eder.
+   Kavramlar: Koşullu ifadeler, CSS transform, setTimeout -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Zihin Dedektifi - Öğrenci Versiyonu</title>
+    <style>
+        /* 🔬 LABORATUVAR TEMASI
+           background-image: linear-gradient → Izgara çizgileri
+           background-size → Çizgi aralığı (30px) */
+        body {
+            margin:0; font-family:'Arial',sans-serif;
+            background-color:#050510;
+            background-image:
+                linear-gradient(rgba(0,255,255,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,255,255,0.05) 1px, transparent 1px);
+            background-size:30px 30px;
+            color:#00f3ff; min-height:100vh;
+            display:flex; flex-direction:column; align-items:center; padding:20px;
+        }
+        .lab { max-width:700px; width:100%; text-align:center; }
+
+        /* ⚖️ TERAZİ SİSTEMİ
+           transform: rotate(Xdeg) → Derece cinsinden döndürme
+           transition: 1s ease → 1 saniyede yumuşak geçiş */
+        .terazi-kol {
+            width:400px; height:8px; background:#333;
+            border-radius:4px; margin:60px auto 40px;
+            position:relative; transition:transform 1s ease;
+        }
+        /* KEFELER (Yuvarlak kutular)
+           border-radius:50% → Tam daire yapar
+           radial-gradient → Merkezden dışa renk geçişi */
+        .kefe {
+            width:120px; height:120px; border-radius:50%;
+            background:radial-gradient(circle,#1a1a2e,#000);
+            border:3px solid #333; position:absolute; top:-120px;
+            display:flex; flex-direction:column;
+            align-items:center; justify-content:center;
+        }
+        .kefe-sol { left:0; transform:translateX(-50%); border-color:#ff0055; color:#ff0055; }
+        .kefe-sag { right:0; transform:translateX(50%); border-color:#00f3ff; color:#00f3ff; }
+        /* text-shadow → Neon parlama efekti */
+        .kefe-deger { font-size:1.2rem; font-weight:bold; text-shadow:0 0 10px currentColor; }
+        .kefe-etiket { font-size:0.7rem; opacity:0.7; margin-bottom:5px; }
+
+        /* ▲ DESTEK NOKTASI (Üçgen)
+           border-left/right: transparent → Görünmez kenarlar
+           border-bottom: solid → Alt kenar = üçgenin tabanı */
+        .destek {
+            width:0; height:0;
+            border-left:25px solid transparent;
+            border-right:25px solid transparent;
+            border-bottom:45px solid #444;
+            margin:0 auto;
+        }
+
+        /* KARAR BUTONLARI */
+        .butonlar { display:flex; gap:15px; justify-content:center; margin-top:30px; }
+        .karar-btn {
+            padding:12px 20px; background:transparent;
+            border:2px solid #555; color:#fff; font-size:1rem;
+            cursor:pointer; border-radius:8px; transition:all 0.2s;
+        }
+        /* box-shadow → Neon glow efekti */
+        .karar-btn:hover { border-color:#00f3ff; box-shadow:0 0 10px #00f3ff; }
+        .sonuc { margin-top:20px; font-size:1.1rem; padding:15px; border-radius:10px; display:none; }
+    </style>
+</head>
+<body>
+    <h1 style="font-family:monospace;">🧠 Zihin Dedektifi</h1>
+    <p>İşlem yapmadan hangi tarafın büyük olduğunu tahmin et.</p>
+
+    <div class="lab">
+        <!-- ⚖️ TERAZİ -->
+        <div class="terazi-kol" id="kol">
+            <div class="kefe kefe-sol">
+                <div class="kefe-etiket">KAYNAK A</div>
+                <div class="kefe-deger" id="sol">48 x 11</div>
+            </div>
+            <div class="kefe kefe-sag">
+                <div class="kefe-etiket">KAYNAK B</div>
+                <div class="kefe-deger" id="sag">500</div>
+            </div>
+        </div>
+        <div class="destek"></div>
+
+        <!-- 🎮 KARAR BUTONLARI -->
+        <div class="butonlar">
+            <button class="karar-btn" onclick="karar('sol')">◀ SOL BÜYÜK</button>
+            <button class="karar-btn" onclick="karar('esit')">EŞİT</button>
+            <button class="karar-btn" onclick="karar('sag')">SAĞ BÜYÜK ▶</button>
+        </div>
+        <div class="sonuc" id="sonuc"></div>
+    </div>
+
+    <script>
+        /* ═══════════════════════════════════════
+           📊 SEVİYELER
+           solDeger/sagDeger = Gerçek hesaplanmış değerler
+           Öğrenci bunları görmez, tahmin eder!
+           
+           💡 YUVARLAMA STRATEJİSİ:
+           48×11 → 50×11 = 550 (gerçek: 528)
+           Bu strateji ile "büyük mü küçük mü?"
+           sorusuna hızla cevap verebilirsin.
+           ═══════════════════════════════════════ */
+        const seviyeler = [
+            {
+                solEtiket: "48 x 11", sagEtiket: "500",
+                solDeger: 528, sagDeger: 500,
+                // 💡 48≈50, 50×11=550 > 500 → SOL büyük
+                ipucu: "48'i 50'ye yuvarla → 50×11=550 > 500"
+            },
+            {
+                solEtiket: "2100 - 950", sagEtiket: "1000",
+                solDeger: 1150, sagDeger: 1000,
+                // 💡 2100-1000=1100 bile 1000'den büyük
+                ipucu: "2100'den 1000 çıkarsan 1100 kalır > 1000"
+            },
+            {
+                solEtiket: "15 x 19", sagEtiket: "300",
+                solDeger: 285, sagDeger: 300,
+                // 💡 19≈20, 15×20=300. Gerçek 19 → 300'den az
+                ipucu: "19'u 20'ye yuvarla → 15×20=300. 19<20 olduğundan 300'den az!"
+            },
+            {
+                solEtiket: "125 x 8", sagEtiket: "1000",
+                solDeger: 1000, sagDeger: 1000,
+                // 💡 8 tane 125 = 1000. Eşit!
+                ipucu: "8 × 125 = 1000. İki taraf eşit!"
+            }
+        ];
+
+        let mevcutSeviye = 0;
+        window.onload = function() { seviyeYukle(); };
+
+        function seviyeYukle() {
+            if (mevcutSeviye >= seviyeler.length) {
+                document.querySelector('.lab').innerHTML =
+                    '<h2>🏆 ZİHİN DEDEKTİFİ!</h2>' +
+                    '<p>Yuvarlama stratejisiyle işlem yapmadan çözdün!</p>';
+                return;
+            }
+            const s = seviyeler[mevcutSeviye];
+            document.getElementById('sol').innerText = s.solEtiket;
+            document.getElementById('sag').innerText = s.sagEtiket;
+            document.getElementById('kol').style.transform = 'rotate(0deg)';
+            document.getElementById('sonuc').style.display = 'none';
+        }
+
+        /* ═══════════════════════════════════════
+           🎯 KARAR FONKSİYONU
+           
+           if/else if/else → Koşullu dallanma
+           Üç durum: sol büyük, sağ büyük, eşit
+           
+           CSS transform: rotate(-12deg) → Sola eğ
+           CSS transform: rotate(12deg) → Sağa eğ
+           CSS transform: rotate(0deg) → Düz
+           ═══════════════════════════════════════ */
+        function karar(secim) {
+            const s = seviyeler[mevcutSeviye];
+            const kol = document.getElementById('kol');
+            const sonuc = document.getElementById('sonuc');
+
+            // 🔍 Gerçek durumu hesapla
+            let gercek;
+            if (s.solDeger > s.sagDeger) gercek = 'sol';
+            else if (s.solDeger < s.sagDeger) gercek = 'sag';
+            else gercek = 'esit';
+
+            // ⚖️ Teraziyi döndür
+            if (gercek === 'sol') kol.style.transform = 'rotate(-12deg)';
+            else if (gercek === 'sag') kol.style.transform = 'rotate(12deg)';
+
+            // Animasyon sonrası sonuç göster
+            setTimeout(function() {
+                sonuc.style.display = 'block';
+                if (secim === gercek) {
+                    sonuc.innerText = '💡 Doğru! ' + s.ipucu;
+                    sonuc.style.background = 'rgba(0,255,0,0.1)';
+                    sonuc.style.color = '#00ff00';
+                    setTimeout(function() { mevcutSeviye++; seviyeYukle(); }, 2500);
+                } else {
+                    sonuc.innerText = '⚡ Yanlış! ' + s.ipucu;
+                    sonuc.style.background = 'rgba(255,0,85,0.1)';
+                    sonuc.style.color = '#ff0055';
+                    setTimeout(function() {
+                        kol.style.transform = 'rotate(0deg)';
+                        sonuc.style.display = 'none';
+                    }, 3000);
+                }
+            }, 800);
+        }
+    </script>
+</body>
+</html>
+
+<!-- ════════════════════════════════════════════════
+   📝 GÖREVLER:
+   🔵 GÖREV 1: Yeni seviye ekle → "250 x 4" vs "1000"
+     (solDeger:1000, sagDeger:1000 → Eşit!)
+   🟢 GÖREV 2: Terazi animasyon hızını değiştir
+     (transition: 1s → 2s yap, daha yavaş dönsün)
+   🟡 GÖREV 3: Doğru cevapta kol'a parlama ekle:
+     kol.style.boxShadow = '0 0 20px #00ff00';
+   🔴 GÖREV 4: let skor=0 tanımla, doğruda +25,
+     yanlışta -10. Sonucu göster.
+   ════════════════════════════════════════════════ -->

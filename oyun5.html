@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akıllı Tüketici - Görev 5</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Poppins:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f5f5;
+            background-image: radial-gradient(#e0e0e0 1px, transparent 1px);
+            background-size: 20px 20px;
+            height: 100vh;
+            max-height: 780px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+            color: #333;
+        }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 24px;
+            background: #ff6b6b;
+            border-bottom: 2px solid #ff4757;
+            height: 54px;
+            flex-shrink: 0;
+            width: 100%;
+        }
+
+        .hud h1 {
+            font-family: 'Orbitron';
+            margin: 0;
+            color: #fff;
+            font-size: 1.2rem;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Orbitron';
+            font-size: 0.85rem;
+        }
+
+        .hud-btn:hover {
+            background: #fff;
+            color: #ff6b6b;
+        }
+
+        .btn-code {
+            border-color: #ffcc00;
+            color: #ffcc00;
+        }
+
+        .btn-code:hover {
+            background: #ffcc00;
+            color: #333;
+        }
+
+        .stage {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            width: 90%;
+            max-width: 850px;
+        }
+
+        .shop-container {
+            background: white;
+            width: 100%;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            position: relative;
+            border-top: 8px solid #ff6b6b;
+        }
+
+        .shop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+        }
+
+        .shop-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #2f3542;
+        }
+
+        .wallet {
+            background: #2ed573;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .question-box {
+            background: #f1f2f6;
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            color: #57606f;
+            border-left: 4px solid #70a1ff;
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        .products-grid {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .product-card {
+            background: white;
+            border: 2px solid #dfe4ea;
+            border-radius: 12px;
+            width: 190px;
+            padding: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .product-card:hover {
+            border-color: #ff6b6b;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #ffa502;
+            color: white;
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .p-icon {
+            font-size: 2.5rem;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .p-name {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 3px;
+            color: #2f3542;
+            font-size: 0.9rem;
+        }
+
+        .p-detail {
+            font-size: 0.8rem;
+            color: #747d8c;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .p-price {
+            font-size: 1.2rem;
+            color: #ff4757;
+            font-weight: 800;
+            display: block;
+        }
+
+        .feedback-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            border-radius: 12px;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .fb-icon {
+            font-size: 3.5rem;
+            margin-bottom: 8px;
+        }
+
+        .next-btn {
+            margin-top: 12px;
+            padding: 10px 25px;
+            background: #70a1ff;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .discovery-bubble {
+            background: rgba(241, 196, 15, 0.9);
+            border: 1px solid #e67e22;
+            border-left: 4px solid #e67e22;
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: #333;
+            font-size: 0.82rem;
+            font-weight: 600;
+            width: 100%;
+            text-align: center;
+            margin-top: 5px;
+            opacity: 0;
+            animation: bubbleFadeIn 0.8s ease forwards;
+            position: relative;
+            z-index: 50;
+        }
+
+        @keyframes bubbleFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(10px)
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-box {
+            background: #0d1117;
+            border: 1px solid #ff6b6b;
+            color: #c9d1d9;
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #8395a7;
+            background: none;
+            border: none;
+        }
+
+        .res-btn {
+            margin-top: 15px;
+            background: #ff6b6b;
+            border: none;
+            padding: 8px 30px;
+            color: #fff;
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .secret-letter {
+            font-size: 2rem;
+            color: #f1c40f;
+            font-family: 'Orbitron';
+            background: rgba(241, 196, 15, 0.1);
+            border: 2px dashed #f1c40f;
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hud">
+        <button class="hud-btn" onclick="menuyeDon()">❮ MENÜ</button>
+        <h1>AKILLI TÜKETİCİ</h1>
+        <div style="display:flex; gap:8px;">
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+            <button class="hud-btn" onclick="toggleFullScreen()" id="screenBtn">⛶</button>
+        </div>
+    </div>
+
+    <div class="stage">
+        <div class="shop-container">
+            <div class="shop-header">
+                <div class="shop-title">🛒 EKONOMİK MARKET</div>
+                <div class="wallet">💰 Soru: <span id="q-num">1</span>/5</div>
+            </div>
+            <div class="question-box" id="scenario-text">Soru yükleniyor...</div>
+            <div class="products-grid" id="product-area"></div>
+            <div class="feedback-overlay" id="feedback">
+                <div class="fb-icon" id="fb-emoji">🤩</div>
+                <h2 id="fb-title" style="color:#2ed573;">Mükemmel!</h2>
+                <p id="fb-msg" style="color:#555; font-size:0.95rem; max-width:80%;"></p>
+                <button class="next-btn" onclick="nextLevel()">Devam Et ▶</button>
+            </div>
+        </div>
+        <div id="discoveryArea"></div>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal" id="missionModal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeModal('missionModal')">&times;</button>
+            <h2 style="color:#ff6b6b; margin-top:0; font-size:1.2rem;">GÖREV TALİMATI</h2>
+            <div
+                style="background:rgba(255,255,255,0.05); padding:10px; border-radius:10px; text-align:left; margin-bottom:10px; border-left:4px solid #ff6b6b;">
+                <p style="font-size:0.8rem; margin:0; color:#bdc3c7;"><b>Kazanım (MAT.5.1.2):</b> Doğal sayılar ve
+                    işlemler içeren gerçek yaşam problemlerini çözebilme.</p>
+            </div>
+            <p style="font-size:0.85rem; line-height:1.4;">Birim fiyatları karşılaştır, bütçeni doğru kullan ve akıllı
+                tüketici ol!</p>
+        </div>
+    </div>
+
+    <div class="modal" id="codeModal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeModal('codeModal')">&times;</button>
+            <h2 style="color:#ffcc00; margin-top:0; font-size:1.2rem;">KOD LABORATUVARI</h2>
+            <p style="font-size:0.8rem;">"Kodu Kopyala" butonuna bas ve Talent14 editörüne yapıştır!</p>
+            <div style="display:flex; justify-content:center; gap:10px; margin-top:15px;">
+                <button id="copyBtn" class="hud-btn btn-code" onclick="copyStudentCode()"
+                    style="padding:10px 15px; font-weight:bold;">📄 KODU KOPYALA</button>
+                <a href="https://app.talent14.com/codeEditor" target="_blank" class="hud-btn btn-code"
+                    style="padding:10px 15px; background:#ffcc00; color:#333; font-weight:bold;">💻 EDİTÖRDE DENE</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-box">
+            <div style="font-size:3rem;">🛒</div>
+            <h2 style="color:#ff6b6b; font-size:1.2rem;">BİLİNÇLİ TÜKETİCİ!</h2>
+            <p style="font-size:0.85rem;">Paranı ve zamanını en iyi şekilde yönettin!</p>
+            <div
+                style="background:rgba(255,107,107,0.1); padding:10px; border-radius:8px; border-left:4px solid #ff6b6b; text-align:left; margin:10px 0;">
+                <p style="font-size:0.8rem; margin:0; color:#bdc3c7;">📌 <b>Keşif:</b> Birim fiyat = Toplam Fiyat ÷
+                    Miktar. Büyük paketler genellikle daha ekonomiktir!</p>
+            </div>
+            <div
+                style="background:rgba(241,196,15,0.1); padding:10px; border-radius:8px; border-left:4px solid #f1c40f; text-align:left; margin:10px 0;">
+                <p style="font-size:0.8rem; margin:0; color:#f1c40f;">💡 <b>Finansal Okuryazarlık:</b> Alışverişte birim
+                    fiyat karşılaştırması yaparak tasarruf edebilirsin!</p>
+            </div>
+            <div style="margin-top:10px;">
+                <div style="font-size:0.8rem; color:#8395a7;">GİZLİ ŞİFRE HARFİNİ BULDUN!</div>
+                <div class="secret-letter">E</div>
+            </div><br>
+            <button class="res-btn" onclick="gorevTamamDon()">MENÜYE DÖN</button>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function menuyeDon() {
+            if (window.parent && window.parent !== window) window.parent.postMessage({ tip: 'MENUYE_DON' }, '*');
+            else window.location.href = 'index.html';
+        }
+        function gorevTamamDon() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 5, harf: 'E' }, '*');
+                setTimeout(() => menuyeDon(), 300);
+            } else window.location.href = 'index.html';
+        }
+        function copyStudentCode() {
+            const btn = document.getElementById('copyBtn'); btn.innerHTML = "⌛...";
+            fetch('ogrenci_kodu5.txt').then(r => r.text()).then(kod => {
+                if (navigator.clipboard && window.isSecureContext && window.parent === window) return navigator.clipboard.writeText(kod);
+                else { const ta = document.createElement('textarea'); ta.value = kod; ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+            }).then(() => { btn.innerHTML = "✓ TAMAM"; btn.style.background = "#2ecc71"; setTimeout(() => { btn.innerHTML = "📄 KODU KOPYALA"; btn.style.background = "transparent"; }, 2000); })
+                .catch(() => alert("Dosya bulunamadı!"));
+        }
+        function showDiscovery(text) { document.getElementById('discoveryArea').innerHTML = `<div class="discovery-bubble">${text}</div>`; }
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e => { });
+            else document.exitFullscreen();
+        }
+        document.addEventListener('fullscreenchange', () => {
+            document.getElementById('screenBtn').innerText = document.fullscreenElement ? '↙' : '⛶';
+        });
+
+        // === OYUN MANTIĞI (KORUNDU) ===
+        const scenarios = [
+            { text: "Hangisinin 'birim fiyatı' (1 kg fiyatı) daha ucuzdur?", products: [{ name: "Ekonomik Pirinç", detail: "5 kg Paket", price: "100 TL", val: 20, icon: "🍚" }, { name: "Pratik Pirinç", detail: "1 kg Paket", price: "25 TL", val: 25, icon: "🥡" }], correctIndex: 0, feedback: "Doğru! 100÷5=20 TL, diğeri 25 TL." },
+            { text: "Bugün 10.05.2023. Bir ürünün raf ömrü 6 ay. Son kullanma tarihi ne olur?", products: [{ name: "Tarih A", detail: "Son: 10.10.2023", price: "Seç", val: 0, icon: "📅" }, { name: "Tarih B", detail: "Son: 10.11.2023", price: "Seç", val: 1, icon: "📆" }], correctIndex: 1, feedback: "5. aya 6 ekle = 11. ay (Kasım)." },
+            { text: "Cebinde 500 TL. Gömlek 250 TL, Pantolon 300 TL. İkisini alırsan kaç TL EKSİK?", products: [{ name: "Durum A", detail: "50 TL Eksik", price: "Seç", val: 50, icon: "💸" }, { name: "Durum B", detail: "Yeterli", price: "Seç", val: 0, icon: "👍" }], correctIndex: 0, feedback: "250+300=550, 550-500=50 TL eksik!" },
+            { text: "İndirim 14:00'te başlıyor, 16:30'da bitiyor. Kaç saat sürer?", products: [{ name: "Süre A", detail: "3 saat", price: "Seç", val: 0, icon: "⏰" }, { name: "Süre B", detail: "2 saat 30 dk", price: "Seç", val: 1, icon: "⏱️" }], correctIndex: 1, feedback: "16:30 - 14:00 = 2 saat 30 dakika." },
+            { text: "Birim fiyata bakarak hangi meyve suyu daha avantajlı?", products: [{ name: "4'lü Paket", detail: "Toplam", price: "40 TL", val: 10, icon: "🧃" }, { name: "Tekli", detail: "Birim", price: "12 TL", val: 12, icon: "🥤" }], correctIndex: 0, feedback: "4'lü pakette tanesi 10 TL (40÷4)!" }
+        ];
+
+        let currentIdx = 0;
+        window.onload = function () { loadScenario(); showDiscovery("💡 Fiyatları karşılaştır, akıllı seçim yap!"); };
+
+        function loadScenario() {
+            if (currentIdx >= scenarios.length) { openModal('resultModal'); return; }
+            const data = scenarios[currentIdx];
+            document.getElementById('q-num').innerText = currentIdx + 1;
+            document.getElementById('scenario-text').innerText = data.text;
+            document.getElementById('feedback').style.display = 'none';
+            const container = document.getElementById('product-area');
+            container.innerHTML = '';
+            data.products.forEach((prod, index) => {
+                const card = document.createElement('div');
+                card.className = 'product-card'; card.onclick = () => checkAnswer(index);
+                card.innerHTML = `<span class="badge">FIRSAT?</span><span class="p-icon">${prod.icon}</span><span class="p-name">${prod.name}</span><span class="p-detail">${prod.detail}</span><span class="p-price">${prod.price}</span>`;
+                container.appendChild(card);
+            });
+        }
+
+        function checkAnswer(selectedIndex) {
+            const data = scenarios[currentIdx];
+            const fb = document.getElementById('feedback');
+            const title = document.getElementById('fb-title');
+            const msg = document.getElementById('fb-msg');
+            const icon = document.getElementById('fb-emoji');
+            const btn = document.querySelector('.next-btn');
+            if (selectedIndex === data.correctIndex) {
+                icon.innerText = "🤩"; title.innerText = "Mükemmel Seçim!"; title.style.color = "#2ed573";
+                msg.innerText = data.feedback; btn.innerText = "Sıradaki Soru ▶"; btn.onclick = nextLevel;
+                showDiscovery("🎯 " + data.feedback);
+            } else {
+                icon.innerText = "💸"; title.innerText = "Daha Pahalı!"; title.style.color = "#ff4757";
+                msg.innerText = "Bu seçenek bütçeni zorlayabilir. Tekrar dene."; btn.innerText = "Tekrar Dene ↺";
+                btn.onclick = () => { fb.style.display = 'none'; };
+                showDiscovery("🤔 Birim fiyatı hesapla: Toplam ÷ Adet!");
+            }
+            fb.style.display = 'flex';
+        }
+
+        function nextLevel() { currentIdx++; loadScenario(); }
+    </script>
+</body>
+
+</html>

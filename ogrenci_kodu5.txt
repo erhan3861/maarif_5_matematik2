@@ -1,0 +1,156 @@
+<!-- ============================================
+   🛒 AKILLI TÜKETİCİ - Basitleştirilmiş Kod
+   📚 Konu: Birim Fiyat ve Bütçe Yönetimi
+   🎯 Kazanım: MAT.5.1.2
+   ============================================ -->
+
+<!-- 📖 Bu kod, birim fiyat karşılaştırma oyunudur.
+   Öğrenci ürünleri karşılaştırarak ekonomik seçim yapar.
+   Kavramlar: Template Literals, innerHTML, classList, onclick -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Akıllı Tüketici - Öğrenci Versiyonu</title>
+    <style>
+        body { margin:0; font-family:'Arial',sans-serif; background:#f5f5f5; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:20px; color:#333; }
+        .market { background:white; border-radius:18px; padding:25px; max-width:650px; width:100%; box-shadow:0 8px 25px rgba(0,0,0,0.1); text-align:center; border-top:8px solid #ff6b6b; }
+        .baslik { display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:10px; margin-bottom:15px; }
+        /* border-left: Sol kenarında renkli çizgi efekti */
+        .soru-kutusu { background:#f1f2f6; padding:15px; border-radius:12px; margin-bottom:20px; border-left:4px solid #70a1ff; text-align:left; font-size:1rem; line-height:1.5; }
+        /* display:flex + flex-wrap:wrap → Kartlar yan yana, sığmazsa alta */
+        .urunler { display:flex; justify-content:center; gap:15px; flex-wrap:wrap; }
+        /* transition: all 0.3s → Hover efekti için yumuşak geçiş */
+        .urun { background:white; border:2px solid #dfe4ea; border-radius:12px; width:180px; padding:15px; cursor:pointer; transition:all 0.3s; }
+        /* transform: translateY(-4px) → Yukarı kaldırma efekti */
+        .urun:hover { border-color:#ff6b6b; transform:translateY(-4px); box-shadow:0 8px 15px rgba(0,0,0,0.1); }
+        .urun-ikon { font-size:2.5rem; display:block; margin-bottom:8px; }
+        .urun-isim { font-weight:bold; display:block; margin-bottom:4px; color:#2f3542; }
+        .urun-detay { font-size:0.85rem; color:#747d8c; display:block; margin-bottom:6px; }
+        .urun-fiyat { font-size:1.2rem; color:#ff4757; font-weight:800; display:block; }
+        .dogru { border-color:#2ed573 !important; background:#f0fff4 !important; }
+        .yanlis { border-color:#ff4757 !important; background:#fff5f5 !important; }
+        .sonuc { margin-top:15px; font-size:1rem; font-weight:bold; min-height:25px; }
+    </style>
+</head>
+<body>
+    <h1>🛒 Akıllı Tüketici</h1>
+    <div class="market">
+        <div class="baslik">
+            <b>🛒 EKONOMİK MARKET</b>
+            <span>Soru: <b id="soruNo">1</b>/4</span>
+        </div>
+        <div class="soru-kutusu" id="soruMetni">Yükleniyor...</div>
+        <div class="urunler" id="urunAlani"></div>
+        <div class="sonuc" id="sonuc"></div>
+    </div>
+
+    <script>
+        /* ═══════════════════════════════════════
+           📊 SORU VERİLERİ
+           💡 BİRİM FİYAT = Toplam ÷ Miktar
+           Düşük birim fiyat = Daha ekonomik!
+           ═══════════════════════════════════════ */
+        const sorular = [
+            {
+                metin: "Hangisinin birim fiyatı (1 kg fiyatı) daha UCUZDUR?",
+                urunler: [
+                    { isim: "Ekonomik Pirinç", detay: "5 kg Paket", fiyat: "100 TL", ikon: "🍚" },
+                    { isim: "Pratik Pirinç", detay: "1 kg Paket", fiyat: "25 TL", ikon: "🥡" }
+                ],
+                dogru: 0, // 100÷5=20 TL/kg < 25 TL/kg
+                aciklama: "100÷5 = 20 TL/kg. Büyük paket daha ucuz!"
+            },
+            {
+                metin: "Cebinde 500 TL. Gömlek 250 TL + Pantolon 300 TL. İkisini alırsan kaç TL EKSİK?",
+                urunler: [
+                    { isim: "50 TL Eksik", detay: "250+300=550", fiyat: "Seç", ikon: "💸" },
+                    { isim: "Yeterli!", detay: "500 TL var", fiyat: "Seç", ikon: "👍" }
+                ],
+                dogru: 0, // 250+300=550, 550-500=50 TL eksik
+                aciklama: "250+300=550. Cebinde 500 var. 50 TL eksik!"
+            },
+            {
+                metin: "İndirim 14:00'te başlıyor, 16:30'da bitiyor. Kaç saat sürer?",
+                urunler: [
+                    { isim: "3 saat", detay: "14→17?", fiyat: "Seç", ikon: "⏰" },
+                    { isim: "2 saat 30 dk", detay: "14→16:30", fiyat: "Seç", ikon: "⏱️" }
+                ],
+                dogru: 1,
+                aciklama: "16:30 - 14:00 = 2 saat 30 dakika"
+            },
+            {
+                metin: "Birim fiyata bakarak hangi meyve suyu daha avantajlı?",
+                urunler: [
+                    { isim: "4'lü Paket", detay: "Toplam", fiyat: "40 TL", ikon: "🧃" },
+                    { isim: "Tekli", detay: "Birim", fiyat: "12 TL", ikon: "🥤" }
+                ],
+                dogru: 0, // 40÷4=10 TL < 12 TL
+                aciklama: "40÷4 = 10 TL tanesi. Tekli 12 TL!"
+            }
+        ];
+
+        let mevcutSoru = 0;
+        window.onload = function() { soruYukle(); };
+
+        /* 📋 SORU YÜKLEME
+           Template Literal: `${degisken}` ile metin birleştirme
+           innerHTML: Karmaşık HTML yapısı oluşturma */
+        function soruYukle() {
+            if (mevcutSoru >= sorular.length) {
+                document.querySelector('.market').innerHTML =
+                    '<h2>🏆 BİLİNÇLİ TÜKETİCİ!</h2><p>💡 Birim Fiyat = Toplam ÷ Miktar</p>';
+                return;
+            }
+            const s = sorular[mevcutSoru];
+            document.getElementById('soruNo').innerText = mevcutSoru + 1;
+            document.getElementById('soruMetni').innerText = s.metin;
+            document.getElementById('sonuc').innerText = '';
+
+            const alan = document.getElementById('urunAlani');
+            alan.innerHTML = '';
+            s.urunler.forEach(function(urun, index) {
+                const kart = document.createElement('div');
+                kart.className = 'urun';
+                kart.onclick = function() { cevapKontrol(index); };
+                // Template literal ile HTML oluştur
+                kart.innerHTML = `
+                    <span class="urun-ikon">${urun.ikon}</span>
+                    <span class="urun-isim">${urun.isim}</span>
+                    <span class="urun-detay">${urun.detay}</span>
+                    <span class="urun-fiyat">${urun.fiyat}</span>`;
+                alan.appendChild(kart);
+            });
+        }
+
+        /* ✅ CEVAP KONTROLÜ
+           classList.add('dogru') → Yeşil renk sınıfı ekler
+           onclick = null → Tıklamayı devre dışı bırakır */
+        function cevapKontrol(secilen) {
+            const s = sorular[mevcutSoru];
+            const sonuc = document.getElementById('sonuc');
+            const kartlar = document.querySelectorAll('.urun');
+            kartlar[s.dogru].classList.add('dogru');
+            if (secilen === s.dogru) {
+                sonuc.innerText = '🤩 Mükemmel! ' + s.aciklama;
+                sonuc.style.color = '#2ed573';
+            } else {
+                kartlar[secilen].classList.add('yanlis');
+                sonuc.innerText = '💸 Daha pahalı! ' + s.aciklama;
+                sonuc.style.color = '#ff4757';
+            }
+            kartlar.forEach(function(k) { k.onclick = null; k.style.cursor = 'default'; });
+            setTimeout(function() { mevcutSoru++; soruYukle(); }, 3000);
+        }
+    </script>
+</body>
+</html>
+
+<!-- ════════════════════════════════════════════════
+   📝 GÖREVLER:
+   🔵 GÖREV 1: Yeni soru ekle (3'lü su 15 TL vs tekli 6 TL)
+   🟢 GÖREV 2: Doğru ürüne "🏷️ EN UCUZ!" rozeti ekle
+   🟡 GÖREV 3: let butce=500 tanımla, doğruda +50, yanlışta -25
+   🔴 GÖREV 4: Her karta "Hesapla" butonu ekle, birim fiyatı göster
+   ════════════════════════════════════════════════ -->

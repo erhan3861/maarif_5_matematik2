@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarih Avcısı - Görev 2</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Cinzel:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Cinzel', serif;
+            background-color: #d2b48c;
+            background-image: radial-gradient(circle at 50% 50%, #e6cfa1, #b38b59);
+            height: 100vh;
+            max-height: 780px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+            color: #3e2723;
+        }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 24px;
+            background: rgba(62, 39, 35, 0.85);
+            border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+            height: 54px;
+            flex-shrink: 0;
+            width: 100%;
+        }
+
+        .hud h1 {
+            font-family: 'Orbitron';
+            margin: 0;
+            color: #ffd700;
+            font-size: 1.2rem;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            color: #ffd700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Orbitron';
+            font-size: 0.85rem;
+        }
+
+        .hud-btn:hover {
+            background: #ffd700;
+            color: #3e2723;
+            border-color: #ffd700;
+        }
+
+        .btn-code {
+            border-color: #fff;
+            color: #fff;
+        }
+
+        .btn-code:hover {
+            background: #fff;
+            color: #333;
+        }
+
+        .stage {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .stone-tablet {
+            background: #c5a073;
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 10px;
+            border: 6px solid #5d4037;
+            box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.3), 0 15px 40px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            position: relative;
+        }
+
+        .stone-tablet::before,
+        .stone-tablet::after {
+            content: '☥';
+            position: absolute;
+            top: 10px;
+            font-size: 1.5rem;
+            color: #5d4037;
+            opacity: 0.5;
+        }
+
+        .stone-tablet::before {
+            left: 15px;
+        }
+
+        .stone-tablet::after {
+            right: 15px;
+        }
+
+        .level-badge {
+            background: #5d4037;
+            color: #ffd700;
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 15px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            border: 2px solid #ffd700;
+        }
+
+        .hieroglyph-display {
+            font-size: 2.5rem;
+            margin: 15px 0;
+            min-height: 60px;
+            color: #3e2723;
+            letter-spacing: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .symbol-group {
+            display: inline-block;
+            margin: 0 8px;
+            border-bottom: 2px solid rgba(93, 64, 55, 0.2);
+        }
+
+        .input-area {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        input[type="number"] {
+            padding: 12px;
+            font-size: 1.3rem;
+            width: 140px;
+            text-align: center;
+            border: 3px solid #5d4037;
+            background: #fdf5e6;
+            color: #3e2723;
+            border-radius: 5px;
+            font-family: 'Cinzel';
+            font-weight: bold;
+            outline: none;
+        }
+
+        .check-btn {
+            background: #5d4037;
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Cinzel';
+            border-bottom: 4px solid #3e2723;
+        }
+
+        .check-btn:active {
+            transform: translateY(4px);
+            border-bottom: 0;
+        }
+
+        .cheat-sheet {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.3);
+            padding: 8px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .cheat-item span {
+            font-size: 1.3rem;
+            display: block;
+        }
+
+        .feedback-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            color: #ffd700;
+            text-align: center;
+            font-family: 'Cinzel';
+            border-radius: 4px;
+        }
+
+        .discovery-bubble {
+            background: rgba(241, 196, 15, 0.9);
+            border: 1px solid #e67e22;
+            border-left: 4px solid #e67e22;
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: #333;
+            font-size: 0.82rem;
+            font-weight: 600;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            margin-top: 5px;
+            opacity: 0;
+            animation: bubbleFadeIn 0.8s ease forwards;
+        }
+
+        @keyframes bubbleFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(10px)
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-box {
+            background: #0d1117;
+            border: 1px solid #ffd700;
+            color: #c9d1d9;
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #8395a7;
+            background: none;
+            border: none;
+        }
+
+        .res-btn {
+            margin-top: 15px;
+            background: #ffd700;
+            border: none;
+            padding: 8px 30px;
+            color: #3e2723;
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .secret-letter {
+            font-size: 2rem;
+            color: #f1c40f;
+            font-family: 'Orbitron';
+            background: rgba(241, 196, 15, 0.1);
+            border: 2px dashed #f1c40f;
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hud">
+        <button class="hud-btn" onclick="menuyeDon()">❮ MENÜ</button>
+        <h1>TARİH AVCISI</h1>
+        <div style="display:flex; gap:8px;">
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+            <button class="hud-btn" onclick="toggleFullScreen()" id="screenBtn">⛶</button>
+        </div>
+    </div>
+
+    <div class="stage">
+        <div class="stone-tablet">
+            <div class="level-badge">Seviye: <span id="level-display">1</span></div>
+            <h2 style="margin:5px 0;">Antik Şifreyi Çöz</h2>
+            <p style="margin:5px 0; font-size:0.9rem;">Mısır sayılarını modern sayıya çevir:</p>
+            <div class="hieroglyph-display" id="hieroglyphs"></div>
+            <div class="input-area">
+                <input type="number" id="user-input" placeholder="?" autocomplete="off">
+                <button class="check-btn" onclick="checkAnswer()">KONTROL ET</button>
+            </div>
+            <div class="cheat-sheet">
+                <div class="cheat-item"><span>|</span>1</div>
+                <div class="cheat-item"><span>∩</span>10</div>
+                <div class="cheat-item"><span>@</span>100</div>
+                <div class="cheat-item"><span>☸</span>1000</div>
+                <div class="cheat-item"><span>☝</span>10.000</div>
+            </div>
+            <div class="feedback-overlay" id="feedback">
+                <h1 id="fb-title" style="font-size:2.5rem; margin-bottom:10px;">DOĞRU!</h1>
+                <p id="fb-msg" style="font-size:1rem; color:#fff;">Hazine odasının kapısı açılıyor...</p>
+                <button class="check-btn" onclick="nextLevel()"
+                    style="margin-top:15px; background:#ffd700; color:#3e2723;">Sonraki Şifre ▶</button>
+            </div>
+        </div>
+        <div id="discoveryArea"></div>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal" id="missionModal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeModal('missionModal')">&times;</button>
+            <h2 style="color:#ffd700; margin-top:0; font-size:1.2rem;">GÖREV TALİMATI</h2>
+            <div
+                style="background:rgba(255,255,255,0.05); padding:10px; border-radius:10px; text-align:left; margin-bottom:10px; border-left:4px solid #ffd700;">
+                <p style="font-size:0.8rem; margin:0; color:#bdc3c7;"><b>Kazanım (MAT.5.1.2):</b> Doğal sayılar ve
+                    işlemler içeren gerçek yaşam problemlerini çözebilme.</p>
+            </div>
+            <p style="font-size:0.85rem; line-height:1.4;">Antik Mısır hiyerogliflerini çözerek sayıları keşfet! Her
+                sembol bir basamak değerini temsil eder.</p>
+        </div>
+    </div>
+
+    <div class="modal" id="codeModal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeModal('codeModal')">&times;</button>
+            <h2 style="color:#ffcc00; margin-top:0; font-size:1.2rem;">KOD LABORATUVARI</h2>
+            <p style="font-size:0.8rem;">"Kodu Kopyala" butonuna bas ve Talent14 editörüne yapıştır!</p>
+            <div style="display:flex; justify-content:center; gap:10px; margin-top:15px;">
+                <button id="copyBtn" class="hud-btn btn-code" onclick="copyStudentCode()"
+                    style="padding:10px 15px; font-weight:bold;">📄 KODU KOPYALA</button>
+                <a href="https://app.talent14.com/codeEditor" target="_blank" class="hud-btn btn-code"
+                    style="padding:10px 15px; background:#ffcc00; color:#333; font-weight:bold;">💻 EDİTÖRDE DENE</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-box">
+            <div style="font-size:3rem;">🏺</div>
+            <h2 style="color:#ffd700; font-size:1.2rem;">HAZİNE BULUNDU!</h2>
+            <p style="font-size:0.85rem;">Antik Mısır'ın tüm sırlarını çözdün!</p>
+            <div
+                style="background:rgba(255,215,0,0.1); padding:10px; border-radius:8px; border-left:4px solid #ffd700; text-align:left; margin:10px 0;">
+                <p style="font-size:0.8rem; margin:0; color:#bdc3c7;">📌 <b>Keşif:</b> Eski Mısırlılar da bizim gibi
+                    onluk sistem kullanıyorlardı! Her sembol bir basamak değerini temsil eder.</p>
+            </div>
+            <div
+                style="background:rgba(241,196,15,0.1); padding:10px; border-radius:8px; border-left:4px solid #f1c40f; text-align:left; margin:10px 0;">
+                <p style="font-size:0.8rem; margin:0; color:#f1c40f;">💡 <b>Tarih:</b> Sayılar yaklaşık 5000 yıl önce
+                    icat edildi. Matematiğin tarihi insanlık kadar eskidir!</p>
+            </div>
+            <div style="margin-top:10px;">
+                <div style="font-size:0.8rem; color:#8395a7;">GİZLİ ŞİFRE HARFİNİ BULDUN!</div>
+                <div class="secret-letter">Ü</div>
+            </div><br>
+            <button class="res-btn" onclick="gorevTamamDon()">MENÜYE DÖN</button>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function menuyeDon() {
+            if (window.parent && window.parent !== window) window.parent.postMessage({ tip: 'MENUYE_DON' }, '*');
+            else window.location.href = 'index.html';
+        }
+        function gorevTamamDon() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 2, harf: 'Ü' }, '*');
+                setTimeout(() => menuyeDon(), 300);
+            } else window.location.href = 'index.html';
+        }
+        function copyStudentCode() {
+            const btn = document.getElementById('copyBtn'); btn.innerHTML = "⌛...";
+            fetch('ogrenci_kodu2.txt').then(r => r.text()).then(kod => {
+                if (navigator.clipboard && window.isSecureContext && window.parent === window) return navigator.clipboard.writeText(kod);
+                else { const ta = document.createElement('textarea'); ta.value = kod; ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+            }).then(() => { btn.innerHTML = "✓ TAMAM"; btn.style.background = "#2ecc71"; setTimeout(() => { btn.innerHTML = "📄 KODU KOPYALA"; btn.style.background = "transparent"; }, 2000); })
+                .catch(() => alert("Dosya bulunamadı!"));
+        }
+        function showDiscovery(text) { document.getElementById('discoveryArea').innerHTML = `<div class="discovery-bubble">${text}</div>`; }
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e => { });
+            else document.exitFullscreen();
+        }
+        document.addEventListener('fullscreenchange', () => {
+            document.getElementById('screenBtn').innerText = document.fullscreenElement ? '↙' : '⛶';
+        });
+
+        // === OYUN MANTIĞI (KORUNDU) ===
+        const symbols = { 1: "I", 10: "∩", 100: "୭", 1000: "🪷", 10000: "☝" };
+        const levels = [
+            { num: 23, hint: "2 Onluk, 3 Birlik" },
+            { num: 145, hint: "1 Yüzlük, 4 Onluk, 5 Birlik" },
+            { num: 302, hint: "3 Yüzlük, 0 Onluk, 2 Birlik" },
+            { num: 1234, hint: "1 Binlik..." },
+            { num: 21050, hint: "2 On Binlik, 1 Binlik, 5 Onluk" }
+        ];
+
+        let currentLvl = 0;
+        let currentTarget = 0;
+
+        window.onload = function () { loadLevel(); showDiscovery("💡 Hiyeroglifleri say ve toplam değeri bul!"); };
+
+        function loadLevel() {
+            if (currentLvl >= levels.length) { openModal('resultModal'); return; }
+            currentTarget = levels[currentLvl].num;
+            document.getElementById('level-display').innerText = currentLvl + 1;
+            document.getElementById('user-input').value = "";
+            document.getElementById('feedback').style.display = 'none';
+            generateHieroglyphs(currentTarget);
+        }
+
+        function generateHieroglyphs(number) {
+            const container = document.getElementById('hieroglyphs');
+            container.innerHTML = "";
+            let numStr = number.toString();
+            let len = numStr.length;
+            for (let i = 0; i < len; i++) {
+                let digit = parseInt(numStr[i]);
+                let placeVal = Math.pow(10, len - 1 - i);
+                if (digit > 0) {
+                    let group = document.createElement('div');
+                    group.className = 'symbol-group';
+                    let sym = symbols[placeVal] || "?";
+                    group.innerText = sym.repeat(digit);
+                    container.appendChild(group);
+                }
+            }
+        }
+
+        function checkAnswer() {
+            let userVal = parseInt(document.getElementById('user-input').value);
+            const fb = document.getElementById('feedback');
+            const title = document.getElementById('fb-title');
+            const msg = document.getElementById('fb-msg');
+            if (userVal === currentTarget) {
+                title.innerText = "ŞİFRE ÇÖZÜLDÜ!"; title.style.color = "#ffd700";
+                msg.innerText = "Bir sonraki odaya geçiliyor.";
+                showDiscovery("🎯 Doğru! Cevap: " + currentTarget);
+                const btn = fb.querySelector('button');
+                btn.onclick = nextLevel; btn.innerText = "Sonraki Seviye ▶";
+            } else {
+                title.innerText = "YANLIŞ ŞİFRE!"; title.style.color = "#ff4444";
+                msg.innerText = "İpucu: " + levels[currentLvl].hint;
+                showDiscovery("🤔 Hiyeroglifleri dikkatle say. " + levels[currentLvl].hint);
+                const btn = fb.querySelector('button');
+                btn.onclick = () => { fb.style.display = 'none'; }; btn.innerText = "Tekrar Dene ↺";
+            }
+            fb.style.display = 'flex';
+        }
+
+        function nextLevel() { currentLvl++; loadLevel(); }
+    </script>
+</body>
+
+</html>

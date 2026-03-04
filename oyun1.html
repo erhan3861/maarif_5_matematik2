@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kutup Operasyonu - Görev 1</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Fredoka:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(180deg, #83a4d4, #b6fbff);
+            height: 100vh;
+            max-height: 780px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+            color: #2c3e50;
+        }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 24px;
+            background: rgba(0, 0, 0, 0.5);
+            border-bottom: 1px solid rgba(3, 169, 244, 0.3);
+            height: 54px;
+            flex-shrink: 0;
+            width: 100%;
+        }
+
+        .hud h1 {
+            font-family: 'Orbitron';
+            margin: 0;
+            color: #03a9f4;
+            font-size: 1.2rem;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Orbitron';
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+
+        .hud-btn:hover {
+            background: #03a9f4;
+            color: #fff;
+            border-color: #03a9f4;
+        }
+
+        .btn-code {
+            border-color: #ffcc00;
+            color: #ffcc00;
+        }
+
+        .btn-code:hover {
+            background: #ffcc00;
+            color: #333;
+        }
+
+        .stage {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            width: 90%;
+            max-width: 850px;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 25px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 100, 200, 0.2);
+            border: 4px solid #e1f5fe;
+        }
+
+        .character-area {
+            font-size: 3.5rem;
+            margin-bottom: 5px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-10px)
+            }
+        }
+
+        .info-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: #0277bd;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .scenario-text {
+            font-size: 0.95rem;
+            color: #455a64;
+            background: #e1f5fe;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid #039be5;
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        .math-problem {
+            font-family: 'Fredoka';
+            font-size: 1.5rem;
+            color: #0277bd;
+            margin: 12px 0;
+            font-weight: bold;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #b3e5fc;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            color: #0277bd;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Fredoka';
+        }
+
+        .option-btn:hover {
+            background: #03a9f4;
+            color: white;
+            transform: scale(1.03);
+        }
+
+        .discovery-bubble {
+            background: rgba(241, 196, 15, 0.9);
+            border: 1px solid #e67e22;
+            border-left: 4px solid #e67e22;
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: #333;
+            font-size: 0.82rem;
+            font-weight: 600;
+            width: 100%;
+            max-width: 850px;
+            text-align: center;
+            margin-top: 5px;
+            opacity: 0;
+            animation: bubbleFadeIn 0.8s ease forwards;
+        }
+
+        @keyframes bubbleFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(10px)
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-box {
+            background: #0d1117;
+            border: 1px solid #03a9f4;
+            color: #c9d1d9;
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #8395a7;
+            background: none;
+            border: none;
+        }
+
+        .res-btn {
+            margin-top: 15px;
+            background: #03a9f4;
+            border: none;
+            padding: 8px 30px;
+            color: #fff;
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .secret-letter {
+            font-size: 2rem;
+            color: #f1c40f;
+            font-family: 'Orbitron';
+            background: rgba(241, 196, 15, 0.1);
+            border: 2px dashed #f1c40f;
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hud">
+        <button class="hud-btn" onclick="menuyeDon()">❮ MENÜ</button>
+        <h1>KUTUP OPERASYONU</h1>
+        <div style="display:flex; gap:8px;">
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+            <button class="hud-btn" onclick="toggleFullScreen()" id="screenBtn">⛶</button>
+        </div>
+    </div>
+
+    <div class="stage">
+        <div class="game-container">
+            <div class="character-area">🐻‍❄️ 🧊</div>
+            <div class="info-bar">
+                <span>Görev: <span id="q-num">1</span>/5</span>
+                <span>Puan: <span id="score">0</span></span>
+            </div>
+            <div class="scenario-text" id="scenario">Senaryo yükleniyor...</div>
+            <div class="math-problem" id="problem">İşlem yükleniyor...</div>
+            <div class="options-grid" id="options-area"></div>
+        </div>
+        <div id="discoveryArea"></div>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal" id="missionModal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeModal('missionModal')">&times;</button>
+            <h2 style="color:#03a9f4; margin-top:0; font-size:1.2rem;">GÖREV TALİMATI</h2>
+            <div
+                style="background:rgba(255,255,255,0.05); padding:10px; border-radius:10px; text-align:left; margin-bottom:10px; border-left:4px solid #03a9f4;">
+                <p style="font-size:0.8rem; margin:0; color:#bdc3c7;"><b>Kazanım (MAT.5.1.2):</b> Doğal sayılar ve
+                    işlemler içeren gerçek yaşam problemlerini çözebilme.</p>
+            </div>
+            <p style="font-size:0.85rem; line-height:1.4;">Küresel ısınma nedeniyle eriyen buzulları korumak için
+                matematik işlemleriyle görevleri tamamla!</p>
+        </div>
+    </div>
+
+    <div class="modal" id="codeModal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeModal('codeModal')">&times;</button>
+            <h2 style="color:#ffcc00; margin-top:0; font-size:1.2rem;">KOD LABORATUVARI</h2>
+            <p style="font-size:0.8rem;">"Kodu Kopyala" butonuna bas ve Talent14 editörüne yapıştır!</p>
+            <div style="display:flex; justify-content:center; gap:10px; margin-top:15px;">
+                <button id="copyBtn" class="hud-btn btn-code" onclick="copyStudentCode()"
+                    style="padding:10px 15px; font-weight:bold;">📄 KODU KOPYALA</button>
+                <a href="https://app.talent14.com/codeEditor" target="_blank" class="hud-btn btn-code"
+                    style="padding:10px 15px; background:#ffcc00; color:#333; font-weight:bold;">💻 EDİTÖRDE DENE</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-box">
+            <div style="font-size:3rem;">🏆</div>
+            <h2 style="color:#03a9f4; font-size:1.2rem;">GÖREV TAMAMLANDI!</h2>
+            <p style="font-size:0.85rem;">Doğa dostu bir matematikçisin!</p>
+            <div
+                style="background:rgba(3,169,244,0.1); padding:10px; border-radius:8px; border-left:4px solid #03a9f4; text-align:left; margin:10px 0;">
+                <p style="font-size:0.8rem; margin:0; color:#bdc3c7;">📌 <b>Keşif:</b> Toplama ve çıkarma ile gerçek
+                    yaşam problemlerini çözdün! Buzulların korunması için sayılarla doğru hesaplar önemlidir.</p>
+            </div>
+            <div
+                style="background:rgba(241,196,15,0.1); padding:10px; border-radius:8px; border-left:4px solid #f1c40f; text-align:left; margin:10px 0;">
+                <p style="font-size:0.8rem; margin:0; color:#f1c40f;">💡 <b>Günlük Hayat:</b> Çevre sorunlarını anlamak
+                    için büyük sayılarla çalışma becerisi kritiktir!</p>
+            </div>
+            <div style="margin-top:10px;">
+                <div style="font-size:0.8rem; color:#8395a7;">GİZLİ ŞİFRE HARFİNİ BULDUN!</div>
+                <div class="secret-letter">B</div>
+            </div><br>
+            <button class="res-btn" onclick="gorevTamamDon()">MENÜYE DÖN</button>
+        </div>
+    </div>
+
+    <div class="modal" id="feedbackModal">
+        <div class="modal-box">
+            <h2 id="fb-title" style="margin-top:0;">HARİKA!</h2>
+            <div id="fb-icon" style="font-size:3rem;">✅</div>
+            <p id="fb-msg" style="font-size:0.9rem; color:#bdc3c7;"></p>
+            <button class="res-btn" onclick="nextQuestion()">Devam Et ▶</button>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function menuyeDon() {
+            if (window.parent && window.parent !== window) window.parent.postMessage({ tip: 'MENUYE_DON' }, '*');
+            else window.location.href = 'index.html';
+        }
+        function gorevTamamDon() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 1, harf: 'B' }, '*');
+                setTimeout(() => menuyeDon(), 300);
+            } else window.location.href = 'index.html';
+        }
+        function copyStudentCode() {
+            const btn = document.getElementById('copyBtn'); btn.innerHTML = "⌛...";
+            fetch('ogrenci_kodu1.txt').then(r => r.text()).then(kod => {
+                if (navigator.clipboard && window.isSecureContext && window.parent === window) return navigator.clipboard.writeText(kod);
+                else { const ta = document.createElement('textarea'); ta.value = kod; ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+            }).then(() => { btn.innerHTML = "✓ TAMAM"; btn.style.background = "#2ecc71"; setTimeout(() => { btn.innerHTML = "📄 KODU KOPYALA"; btn.style.background = "transparent"; }, 2000); })
+                .catch(() => alert("Dosya bulunamadı!"));
+        }
+        function showDiscovery(text) { document.getElementById('discoveryArea').innerHTML = `<div class="discovery-bubble">${text}</div>`; }
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e => { });
+            else document.exitFullscreen();
+        }
+        document.addEventListener('fullscreenchange', () => {
+            document.getElementById('screenBtn').innerText = document.fullscreenElement ? '↙' : '⛶';
+        });
+
+        // === OYUN MANTIĞI (KORUNDU) ===
+        const questions = [
+            { scenario: "Küresel ısınma nedeniyle kutup foklarının yaşam alanları azalmaktadır. Son 10 yılda yaklaşık 45.485 futbol sahası kadar ve sadece bu yıl 51.373 futbol sahası kadar buzul erimiştir.", problem: "Toplam ne kadar buzul eridi?", options: ["96.858", "95.758", "96.758", "97.858"], correct: 0, msg: "Doğru! 45.485 + 51.373 = 96.858" },
+            { scenario: "Bir çevre kuruluşu, kutuplarda 75.000 fokun yaşadığını tahmin ediyordu. Ancak yapılan sayımda 62.450 fok olduğu görüldü.", problem: "Tahmin ile gerçek arasındaki fark kaçtır?", options: ["13.550", "12.550", "12.450", "13.450"], correct: 1, msg: "Tebrikler! 75.000 - 62.450 = 12.550" },
+            { scenario: "Antarktika'ya araştırma yapmak için 12.500 kg yiyecek ve 18.250 kg teknik ekipman gönderildi.", problem: "Toplam yük kaç kg'dır?", options: ["30.750", "30.500", "29.750", "31.000"], correct: 0, msg: "Harika! 12.500 + 18.250 = 30.750 kg" },
+            { scenario: "Bir buzdağının kütlesi başlangıçta 84.600 tondu. Yaz mevsiminde 23.400 tonu eridi.", problem: "Geriye kaç ton buz kaldı?", options: ["60.200", "61.200", "59.200", "61.000"], correct: 1, msg: "Doğru! 84.600 - 23.400 = 61.200 ton" },
+            { scenario: "İki çevre gemisi yola çıktı. Birinci gemi 24.150 km, ikinci gemi ise 32.840 km yol kat etti.", problem: "İki gemi toplam kaç km yol gitti?", options: ["56.890", "56.990", "57.090", "55.990"], correct: 1, msg: "Mükemmel! 24.150 + 32.840 = 56.990 km" }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+
+        window.onload = function () { loadQuestion(); showDiscovery("💡 Senaryoyu oku, doğru işlemi seç!"); };
+
+        function loadQuestion() {
+            const q = questions[currentIdx];
+            document.getElementById('q-num').innerText = currentIdx + 1;
+            document.getElementById('score').innerText = score;
+            document.getElementById('scenario').innerText = q.scenario;
+            document.getElementById('problem').innerText = q.problem;
+            const optsDiv = document.getElementById('options-area');
+            optsDiv.innerHTML = "";
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn'; btn.innerText = opt;
+                btn.onclick = () => checkAnswer(idx);
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIdx) {
+            const q = questions[currentIdx];
+            const title = document.getElementById('fb-title');
+            const msg = document.getElementById('fb-msg');
+            const icon = document.getElementById('fb-icon');
+            if (selectedIdx === q.correct) {
+                score += 20; title.innerText = "HARİKA!"; title.style.color = "#2ecc71";
+                icon.innerText = "✅"; msg.innerText = q.msg;
+                showDiscovery("🎯 Doğru cevap! " + q.msg);
+            } else {
+                title.innerText = "DİKKAT!"; title.style.color = "#e74c3c";
+                icon.innerText = "⚠️"; msg.innerText = "Yanlış. Doğru cevap: " + q.options[q.correct];
+                showDiscovery("🤔 Dikkat! İşlemi tekrar kontrol et.");
+            }
+            openModal('feedbackModal');
+        }
+
+        function nextQuestion() {
+            closeModal('feedbackModal');
+            currentIdx++;
+            if (currentIdx < questions.length) loadQuestion();
+            else { document.getElementById('score').innerText = score; openModal('resultModal'); }
+        }
+    </script>
+</body>
+
+</html>

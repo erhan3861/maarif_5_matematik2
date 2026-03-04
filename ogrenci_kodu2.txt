@@ -1,0 +1,294 @@
+<!-- ============================================
+   📜 TARİH AVCISI - Basitleştirilmiş Kod
+   📚 Konu: Basamak Değeri ve Eski Sayı Sistemleri
+   🎯 Kazanım: MAT.5.1.2
+   ============================================ -->
+
+<!-- ============================================
+   📖 AÇIKLAMA:
+   Bu kod, Eski Mısır sayı sistemini öğreten
+   interaktif bir oyundur. Öğrenci, hiyeroglif
+   sembollerini okuyarak ondalık sayıya çevirir.
+   
+   🧩 KULLANILAN KAVRAMLAR:
+   - Object (Nesne): Sembol-değer eşleştirmesi
+   - toString(): Sayıyı metne çevirir
+   - parseInt(): Metni sayıya çevirir
+   - Math.pow(): Üs alma (10², 10³ gibi)
+   - repeat(): Metni tekrarlama
+   - for döngüsü: Basamak bazında işlem
+   - createElement: Dinamik HTML oluşturma
+   ============================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Tarih Avcısı - Öğrenci Versiyonu</title>
+    <style>
+        /* ═══════════════════════════════════════
+           🎨 ANTİK MISIR TEMASI
+           background-color → Düz arka plan rengi
+           min-height: 100vh → Ekranın tüm yüksekliği
+           ═══════════════════════════════════════ */
+        body {
+            margin: 0;
+            font-family: 'Georgia', serif; /* Serif = Tırnaklı yazı tipi */
+            background-color: #d2b48c;     /* Kum rengi */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #3e2723; /* Koyu kahverengi yazı */
+        }
+
+        /* TAŞ TABLET
+           box-shadow: inset → İÇ gölge (dış değil)
+           border: 6px solid → Kalın çerçeve
+        */
+        .tablet {
+            background: #c5a073;
+            max-width: 500px;
+            width: 100%;
+            padding: 30px;
+            border-radius: 10px;
+            border: 6px solid #5d4037;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        /* HİYEROGLİF ALANI
+           letter-spacing → Semboller arası boşluk
+           min-height → Minimum yükseklik (boş kalmasın)
+        */
+        .hiyeroglif {
+            font-size: 2.5rem;
+            margin: 20px 0;
+            letter-spacing: 5px;
+            min-height: 60px;
+        }
+
+        /* 📝 GİRDİ ALANI
+           input[type="number"] → Sadece sayı girişi kabul eder
+           text-align: center → Yazıyı ortalar
+           outline: none → Tıklanınca mavi çerçeveyi kaldırır
+        */
+        input[type="number"] {
+            padding: 12px;
+            font-size: 1.3rem;
+            width: 130px;
+            text-align: center;
+            border: 3px solid #5d4037;
+            border-radius: 5px;
+            background: #fdf5e6;
+            outline: none;
+        }
+
+        .kontrol-btn {
+            background: #5d4037;
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        /* İPUCU TABLOSU
+           display: flex → Yan yana dizilim
+           gap → Elemanlar arası boşluk
+           flex-wrap: wrap → Sığmazsa alt satıra geç
+        */
+        .ipucu {
+            background: rgba(255,255,255,0.3);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .ipucu-item { text-align: center; }
+        .ipucu-item .sembol { font-size: 1.5rem; display: block; }
+        .ipucu-item .deger { font-weight: bold; }
+
+        .sonuc {
+            margin-top: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-height: 30px;
+        }
+    </style>
+</head>
+<body>
+    <h1>📜 Tarih Avcısı</h1>
+    <div class="tablet">
+        <h2>Seviye: <span id="seviye">1</span></h2>
+        <p>Mısır hiyerogliflerini sayıya çevir:</p>
+
+        <!-- Hiyeroglifler JavaScript ile buraya yazılacak -->
+        <div class="hiyeroglif" id="hiyeroglif"></div>
+
+        <div>
+            <input type="number" id="cevap" placeholder="?">
+            <button class="kontrol-btn" onclick="kontrolEt()">KONTROL ET</button>
+        </div>
+
+        <!-- İPUCU TABLOSU: Her sembolün değerini gösterir -->
+        <div class="ipucu">
+            <div class="ipucu-item"><span class="sembol">I</span><span class="deger">= 1</span></div>
+            <div class="ipucu-item"><span class="sembol">∩</span><span class="deger">= 10</span></div>
+            <div class="ipucu-item"><span class="sembol">@</span><span class="deger">= 100</span></div>
+            <div class="ipucu-item"><span class="sembol">☸</span><span class="deger">= 1000</span></div>
+        </div>
+
+        <div class="sonuc" id="sonuc"></div>
+    </div>
+
+    <script>
+        /* ═══════════════════════════════════════
+           📊 SEMBOL SÖZLÜĞÜ (Object)
+           
+           Object = Anahtar-Değer çiftleri tutar
+           Anahtar: Basamak değeri (1, 10, 100...)
+           Değer: O basamağın sembolü
+           
+           Kullanım: semboller[10] → "∩"
+           ═══════════════════════════════════════ */
+        const semboller = {
+            1: "I",       // Birlik sembolü
+            10: "∩",      // Onluk sembolü
+            100: "@",     // Yüzlük sembolü
+            1000: "☸"    // Binlik sembolü
+        };
+
+        /* 📋 SEVİYELER DİZİSİ
+           Her seviye bir nesne:
+           - sayi: Çözülecek sayı
+           - ipucu: Öğrenciye yardımcı metin
+        */
+        const seviyeler = [
+            { sayi: 23, ipucu: "2 tane onluk + 3 tane birlik" },
+            { sayi: 145, ipucu: "1 yüzlük + 4 onluk + 5 birlik" },
+            { sayi: 302, ipucu: "3 yüzlük + 0 onluk + 2 birlik" },
+            { sayi: 1234, ipucu: "1 binlik + 2 yüzlük + 3 onluk + 4 birlik" }
+        ];
+
+        let mevcutSeviye = 0;
+
+        window.onload = function() {
+            seviyeYukle();
+        };
+
+        /* ═══════════════════════════════════════
+           🔤 HİYEROGLİF OLUŞTURMA FONKSİYONU
+           
+           .toString() → Sayıyı metne çevirir
+             Örnek: 145.toString() → "145"
+           
+           .length → Metnin karakter sayısı
+             "145".length → 3
+           
+           parseInt() → Tek karakteri sayıya çevirir
+             parseInt("4") → 4
+           
+           Math.pow(taban, üs) → Üs alma
+             Math.pow(10, 2) → 100  (10²)
+             Math.pow(10, 0) → 1    (10⁰)
+           
+           .repeat(n) → Metni n kere tekrarlar
+             "I".repeat(3) → "III"
+             "∩".repeat(2) → "∩∩"
+           ═══════════════════════════════════════ */
+        function hiyeroglifOlustur(sayi) {
+            const alan = document.getElementById('hiyeroglif');
+            alan.innerHTML = ''; // Önceki içeriği temizle
+
+            let metin = sayi.toString(); // Sayıyı metne çevir
+            let uzunluk = metin.length;  // Basamak sayısı
+
+            // Her basamağı tek tek işle
+            for (let i = 0; i < uzunluk; i++) {
+                let basamak = parseInt(metin[i]); // Bu basamaktaki rakam
+                let deger = Math.pow(10, uzunluk - 1 - i); // Basamak değeri
+
+                // Rakam 0 değilse sembolü oluştur
+                if (basamak > 0) {
+                    let sembol = semboller[deger] || "?";
+                    let grup = document.createElement('span');
+                    // Sembolü basamak kadar tekrarla
+                    grup.innerText = sembol.repeat(basamak) + ' ';
+                    alan.appendChild(grup);
+                }
+            }
+        }
+
+        /* 📋 SEVİYE YÜKLEME */
+        function seviyeYukle() {
+            if (mevcutSeviye >= seviyeler.length) {
+                document.querySelector('.tablet').innerHTML =
+                    '<h2>🏆 Tüm şifreleri çözdün!</h2>' +
+                    '<p>Antik Mısır\'ın tüm sırlarını keşfettin!</p>';
+                return; // Fonksiyondan çık
+            }
+            document.getElementById('seviye').innerText = mevcutSeviye + 1;
+            document.getElementById('cevap').value = ''; // Girdiyi temizle
+            document.getElementById('sonuc').innerText = '';
+            hiyeroglifOlustur(seviyeler[mevcutSeviye].sayi);
+        }
+
+        /* ═══════════════════════════════════════
+           ✅ CEVAP KONTROLÜ
+           
+           parseInt(value) → Girdiyi tam sayıya çevirir
+           === → Kesin eşitlik kontrolü
+             (hem değer hem tip aynı olmalı)
+           ═══════════════════════════════════════ */
+        function kontrolEt() {
+            let kullaniciCevap = parseInt(document.getElementById('cevap').value);
+            let dogruCevap = seviyeler[mevcutSeviye].sayi;
+            const sonuc = document.getElementById('sonuc');
+
+            if (kullaniciCevap === dogruCevap) {
+                sonuc.innerText = '✅ Doğru! Cevap: ' + dogruCevap;
+                sonuc.style.color = '#2e7d32';
+                setTimeout(function() {
+                    mevcutSeviye++;
+                    seviyeYukle();
+                }, 1500);
+            } else {
+                sonuc.innerText = '❌ Yanlış! İpucu: ' + seviyeler[mevcutSeviye].ipucu;
+                sonuc.style.color = '#c62828';
+            }
+        }
+    </script>
+</body>
+</html>
+
+<!-- ════════════════════════════════════════════════
+   📝 GÖREVLER (Bu görevleri sırasıyla tamamla):
+   
+   🔵 GÖREV 1 - YENİ SEMBOL EKLE:
+   semboller nesnesine 10000 için "☝" ekle:
+   10000: "☝"
+   Sonra seviyeler dizisine { sayi: 21050 } ekle.
+   
+   🟢 GÖREV 2 - İPUCU TABLOSUNU GÜNCELLE:
+   HTML'deki ipucu bölümüne 10.000 için
+   yeni bir <div class="ipucu-item"> ekle.
+   İçine ☝ = 10.000 yaz.
+   
+   🟡 GÖREV 3 - DOĞRU ANİMASYON:
+   Doğru cevapta sonuc.style.color yerine
+   sonuc.style.background = '#e8f5e9' ekle.
+   Yanlış cevapta sonuc.style.background = '#ffebee'.
+   
+   🔴 GÖREV 4 (İLERİ SEVİYE) - GERİ SAYIM:
+   Her seviyede 30 saniye süre tanı.
+   let kalanSure = 30; değişkeni tanımla.
+   setInterval ile her saniye 1 azalt.
+   Süre bitince "Süre doldu!" göster.
+   ════════════════════════════════════════════════ -->

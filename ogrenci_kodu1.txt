@@ -1,0 +1,330 @@
+<!-- ============================================
+   🐻‍❄️ KUTUP OPERASYONU - Basitleştirilmiş Kod
+   📚 Konu: Doğal Sayılarla Toplama ve Çıkarma
+   🎯 Kazanım: MAT.5.1.2
+   ============================================ -->
+
+<!-- ============================================
+   📖 AÇIKLAMA:
+   Bu kod, kutuplardaki çevre problemlerini
+   matematik sorularıyla birleştiren bir quiz
+   oyunudur. Öğrenci, senaryoyu okur ve doğru
+   cevabı seçer.
+   
+   🧩 KULLANILAN KAVRAMLAR:
+   - Array (Dizi): Birden fazla veriyi sıralı tutar
+   - Object (Nesne): İlişkili verileri gruplar
+   - forEach: Dizideki her eleman için döngü
+   - getElementById: HTML öğesini ID ile bulur
+   - createElement: Yeni HTML öğesi oluşturur
+   - classList.add: Öğeye CSS sınıfı ekler
+   - setTimeout: Belirli süre sonra kod çalıştırır
+   - onclick: Tıklama olayını yakalar
+   ============================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Kutup Operasyonu - Öğrenci Versiyonu</title>
+    <style>
+        /* ═══════════════════════════════════════
+           🎨 CSS (Cascading Style Sheets)
+           Sayfanın görünümünü kontrol eder.
+           Her blok bir "seçici" ile başlar.
+           ═══════════════════════════════════════ */
+
+        /* BODY: Sayfanın ana gövdesi
+           margin: 0 → Kenar boşluğunu sıfırlar
+           font-family → Yazı tipini belirler
+           background → Arka plan rengi/degradesi
+           linear-gradient → İki renk arası geçiş
+           min-height: 100vh → Ekranın tamamını kapla
+           display: flex → Esnek kutu düzeni
+           flex-direction: column → Dikey hizalama
+           align-items: center → Yatayda ortala
+        */
+        body {
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(180deg, #83a4d4, #b6fbff);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* OYUN KUTUSU
+           border-radius → Köşeleri yuvarlar (20px = çok yuvarlak)
+           box-shadow → Kutuya gölge verir
+           rgba(0,100,200,0.2) → Mavi renk, %20 saydamlık
+        */
+        .oyun-kutusu {
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,100,200,0.2);
+        }
+
+        /* SEÇENEK BUTONLARI
+           grid-template-columns: 1fr 1fr → 2 eşit sütun
+           gap → Butonlar arası boşluk
+        */
+        .secenekler {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        /* HER BİR SEÇENEK BUTONU
+           cursor: pointer → Fare imleci el şekline döner
+           transition: all 0.2s → 0.2 saniyede yumuşak geçiş
+        */
+        .secenek {
+            background: white;
+            border: 2px solid #b3e5fc;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        /* HOVER EFEKTİ
+           :hover → Fareyle üzerine gelince aktif olur
+           transform: scale(1.05) → Butonu %5 büyütür
+        */
+        .secenek:hover {
+            background: #03a9f4;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* DOĞRU/YANLIŞ SINIFLARI
+           !important → Diğer stilleri geçersiz kılar
+        */
+        .dogru { background: #4caf50 !important; color: white !important; }
+        .yanlis { background: #f44336 !important; color: white !important; }
+
+        .sonuc {
+            font-size: 1.1rem;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            display: none; /* Başlangıçta gizli */
+        }
+
+        .senaryo-kutusu {
+            background: #e1f5fe;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: left;
+            border-left: 4px solid #039be5;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <h1>🐻‍❄️ Kutup Operasyonu</h1>
+
+    <div class="oyun-kutusu">
+        <!-- 📝 HTML ETİKETLERİ:
+             <span> = Satır içi metin kutusu
+             id = JavaScript'ten erişmek için benzersiz isim
+        -->
+        <p><b>Görev <span id="gorevNo">1</span>/3</b></p>
+
+        <div class="senaryo-kutusu" id="senaryo">Yükleniyor...</div>
+
+        <h2 id="soru" style="color:#0277bd;">?</h2>
+
+        <div class="secenekler" id="secenekAlani"></div>
+
+        <div class="sonuc" id="sonuc"></div>
+    </div>
+
+    <script>
+        /* ═══════════════════════════════════════
+           📊 VERİ YAPISI: DİZİ İÇİNDE NESNELER
+           
+           Array (Dizi) = [ ] ile tanımlanır
+           Object (Nesne) = { } ile tanımlanır
+           
+           Her nesnenin özellikleri (property):
+           - senaryo: Hikaye metni (String/Metin)
+           - soru: Sorulacak soru (String)
+           - secenekler: Cevap seçenekleri (Array)
+           - dogru: Doğru cevabın indeksi (Number)
+             → indeks 0'dan başlar!
+             → 0 = ilk, 1 = ikinci, 2 = üçüncü...
+           ═══════════════════════════════════════ */
+        const sorular = [
+            {
+                senaryo: "Kutuplarda 45.485 futbol sahası buzul eridi. Bu yıl 51.373 saha daha eridi.",
+                soru: "Toplam ne kadar buzul eridi?",
+                secenekler: ["96.858", "95.758", "96.758", "97.858"],
+                dogru: 0  // İlk seçenek doğru (96.858)
+                // 💡 Hesaplama: 45.485 + 51.373 = 96.858
+            },
+            {
+                senaryo: "Araştırmacılar 75.000 fok tahmin ediyordu ama sayımda 62.450 fok bulundu.",
+                soru: "Tahmin ile gerçek arasındaki fark kaçtır?",
+                secenekler: ["13.550", "12.550", "12.450", "13.450"],
+                dogru: 1  // İkinci seçenek doğru (12.550)
+                // 💡 Hesaplama: 75.000 - 62.450 = 12.550
+            },
+            {
+                senaryo: "Antarktika'ya 12.500 kg yiyecek ve 18.250 kg ekipman gönderildi.",
+                soru: "Toplam yük kaç kg?",
+                secenekler: ["30.750", "30.500", "29.750", "31.000"],
+                dogru: 0  // İlk seçenek doğru (30.750)
+                // 💡 Hesaplama: 12.500 + 18.250 = 30.750
+            }
+        ];
+
+        /* 🔢 DEĞİŞKEN TANIMLAMA
+           let → Değeri sonradan değişebilen değişken
+           const → Değeri değişmeyen sabit
+        */
+        let simdikiSoru = 0; // Şu anki soru numarası (0'dan başlar)
+
+        /* 🚀 SAYFA YÜKLENME OLAYI
+           window.onload → Sayfa tamamen yüklenince çalışır
+           İlk soruyu göstermek için kullanıyoruz
+        */
+        window.onload = function() {
+            soruGoster();
+        };
+
+        /* ═══════════════════════════════════════
+           📋 SORU GÖSTERME FONKSİYONU
+           
+           document.getElementById('id') →
+             HTML'deki bir öğeyi ID'siyle bulur
+           
+           .innerText → Öğenin yazısını değiştirir
+           .innerHTML → Öğenin HTML kodunu değiştirir
+           .style.display → Görünürlüğü kontrol eder
+             'none' = gizle, 'block' = göster
+           ═══════════════════════════════════════ */
+        function soruGoster() {
+            // Diziden mevcut soruyu al
+            const s = sorular[simdikiSoru];
+
+            // HTML öğelerini güncelle
+            document.getElementById('gorevNo').innerText = simdikiSoru + 1;
+            document.getElementById('senaryo').innerText = s.senaryo;
+            document.getElementById('soru').innerText = s.soru;
+            document.getElementById('sonuc').style.display = 'none';
+
+            // Seçenek alanını temizle
+            const alan = document.getElementById('secenekAlani');
+            alan.innerHTML = '';
+
+            /* 🔄 forEach DÖNGÜSÜ
+               Dizideki her eleman için fonksiyon çalıştırır
+               metin → Elemanın değeri ("96.858" gibi)
+               index → Elemanın sırası (0, 1, 2, 3)
+            */
+            s.secenekler.forEach(function(metin, index) {
+                // Yeni bir buton oluştur
+                const btn = document.createElement('button');
+                btn.className = 'secenek';  // CSS sınıfı ata
+                btn.innerText = metin;       // Buton yazısı
+
+                // Tıklama olayı ekle
+                btn.onclick = function() {
+                    cevapKontrol(index);
+                };
+
+                // Butonu seçenek alanına ekle
+                alan.appendChild(btn);
+            });
+        }
+
+        /* ═══════════════════════════════════════
+           ✅ CEVAP KONTROL FONKSİYONU
+           
+           querySelectorAll → Belirli sınıftaki
+             tüm öğeleri seçer (dizi olarak döner)
+           
+           classList.add → CSS sınıfı ekler
+             'dogru' → yeşil yapar
+             'yanlis' → kırmızı yapar
+           ═══════════════════════════════════════ */
+        function cevapKontrol(secilen) {
+            const s = sorular[simdikiSoru];
+            const sonuc = document.getElementById('sonuc');
+            const butonlar = document.querySelectorAll('.secenek');
+
+            // Doğru cevabın butonunu her zaman yeşil yap
+            butonlar[s.dogru].classList.add('dogru');
+
+            if (secilen === s.dogru) {
+                // === Karşılaştırma operatörü (eşit mi?)
+                sonuc.innerText = '✅ Doğru cevap! Tebrikler!';
+                sonuc.style.background = '#e8f5e9';
+            } else {
+                butonlar[secilen].classList.add('yanlis');
+                sonuc.innerText = '❌ Yanlış! Doğru: ' + s.secenekler[s.dogru];
+                sonuc.style.background = '#ffebee';
+            }
+
+            // Sonucu göster
+            sonuc.style.display = 'block';
+
+            // Tüm butonları devre dışı bırak
+            butonlar.forEach(function(btn) {
+                btn.onclick = null; // Tıklamayı kaldır
+            });
+
+            /* ⏳ setTimeout FONKSİYONU
+               Belirli süre sonra (milisaniye) kod çalıştırır
+               2000 ms = 2 saniye
+            */
+            setTimeout(function() {
+                simdikiSoru++;
+                if (simdikiSoru < sorular.length) {
+                    soruGoster(); // Sıradaki soruya geç
+                } else {
+                    // Oyun bitti!
+                    document.querySelector('.oyun-kutusu').innerHTML =
+                        '<h2>🏆 Tebrikler!</h2>' +
+                        '<p>Tüm soruları tamamladın!</p>' +
+                        '<p>Buzulları korumak için matematik bilgini kullandın!</p>';
+                }
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
+
+<!-- ════════════════════════════════════════════════
+   📝 GÖREVLER (Bu görevleri sırasıyla tamamla):
+   
+   🔵 GÖREV 1 - YENİ SORU EKLE:
+   sorular dizisine yeni bir soru nesnesi ekle.
+   Senaryo: "Buzul eriyen bölgede 32.400 hayvan yaşıyordu. 
+   Göç eden 14.850 hayvan kaldı."
+   Soru: "Göç eden hayvan sayısı kaçtır?"
+   Doğru cevap: 17.550 (32.400 - 14.850)
+   
+   🟢 GÖREV 2 - RENK DEĞİŞTİR:
+   .dogru sınıfının rengini (#4caf50) mavi (#2196f3) yap.
+   .yanlis sınıfının rengini (#f44336) turuncu (#ff9800) yap.
+   
+   🟡 GÖREV 3 - BEKLEMESİZ GEÇİŞ:
+   setTimeout süresini 2000'den 1000'e düşür
+   (2 saniye yerine 1 saniye bekle).
+   
+   🔴 GÖREV 4 (İLERİ SEVİYE) - SKOR SİSTEMİ:
+   1. let skor = 0; değişkeni tanımla
+   2. Doğru cevapta skor += 10; ekle
+   3. Oyun bitince skoru göster
+   ════════════════════════════════════════════════ -->

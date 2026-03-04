@@ -1,0 +1,281 @@
+<!-- ============================================
+   🚀 GALAKTİK ROTA - Basitleştirilmiş Kod
+   📚 Konu: Büyük Sayılarla Toplama, Çıkarma, Çarpma
+   🎯 Kazanım: MAT.5.1.2
+   ============================================ -->
+
+<!-- ============================================
+   📖 AÇIKLAMA:
+   Bu kod, uzay yolculuğu temalı bir quiz oyunudur.
+   Öğrenci, gezegenler arası mesafe, yakıt ve kargo
+   hesaplamaları yapar. Büyük sayılarla işlem
+   yapma becerisi kazanır.
+   
+   🧩 KULLANILAN KAVRAMLAR:
+   - Array ve Object: Görev verilerini tutar
+   - forEach: Seçenek butonları oluşturur
+   - createElement: Dinamik buton oluşturma
+   - onclick: Tıklama olayı yakalama
+   - querySelectorAll: Birden fazla öğe seçme
+   - classList.add: CSS sınıfı ekleme
+   - setTimeout: Gecikmeli işlem çalıştırma
+   ============================================ -->
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Galaktik Rota - Öğrenci Versiyonu</title>
+    <style>
+        /* ═══════════════════════════════════════
+           🌌 UZAY TEMASI
+           background: #000 → Siyah uzay arka planı
+           color: #00d2ff → Neon mavi yazı rengi
+           ═══════════════════════════════════════ */
+        body {
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            background: #000;
+            color: #00d2ff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* KOKPİT PANELİ
+           rgba(10,20,40,0.9) → Koyu mavi, %90 opak
+           border → Neon mavi çerçeve
+        */
+        .kokpit {
+            background: rgba(10,20,40,0.9);
+            border: 2px solid #00d2ff;
+            border-radius: 15px;
+            padding: 25px;
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* EKRAN
+           rgba(0,0,0,0.6) → Yarı saydam siyah
+        */
+        .ekran {
+            background: rgba(0,0,0,0.6);
+            border: 1px solid #333;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 15px 0;
+            color: #fff;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* BUTONLAR
+           display: grid → Izgara düzeni
+           grid-template-columns: 1fr 1fr → 2 eşit sütun
+        */
+        .secenekler {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* TEK BUTON
+           transition: 0.2s → Hover geçiş süresi
+        */
+        .secenek {
+            background: rgba(0,210,255,0.1);
+            border: 1px solid #00d2ff;
+            color: #00d2ff;
+            padding: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        /* HOVER: Fareyle üzerine gelince */
+        .secenek:hover {
+            background: #00d2ff;
+            color: #000;
+        }
+
+        .dogru { background: #00ff00 !important; color: #000 !important; border-color: #00ff00 !important; }
+        .yanlis { background: #ff0000 !important; color: #fff !important; border-color: #ff0000 !important; }
+
+        .gezegen { font-size: 3rem; display: block; margin-bottom: 10px; }
+        .sonuc { margin-top: 15px; font-size: 1rem; min-height: 25px; }
+    </style>
+</head>
+<body>
+    <h1 style="font-family:monospace;">🚀 Galaktik Rota</h1>
+    <div class="kokpit">
+        <p><b>GÖREV: <span id="gorevNo">1</span>/4</b></p>
+
+        <div class="ekran">
+            <!-- 📝 Gezegen emoji ve soru metni buraya gelecek -->
+            <span class="gezegen" id="gezegen">🌍</span>
+            <span id="soruMetni">Bağlantı kuruluyor...</span>
+        </div>
+
+        <div class="secenekler" id="secenekAlani"></div>
+        <div class="sonuc" id="sonuc"></div>
+    </div>
+
+    <script>
+        /* ═══════════════════════════════════════
+           📊 GÖREV VERİLERİ
+           
+           Her görev nesnesi:
+           - metin: Problem açıklaması
+           - gezegen: İlgili emoji
+           - secenekler: Cevap seçenekleri dizisi
+           - dogru: Doğru seçeneğin indeksi (0'dan başlar)
+           - aciklama: Çözüm açıklaması
+           ═══════════════════════════════════════ */
+        const gorevler = [
+            {
+                metin: "Dünya'dan Mars'a 55.000.000 km. Mars'tan Jüpiter'e 550.000.000 km. Toplam mesafe?",
+                gezegen: "🪐",
+                secenekler: ["605.000.000 km", "505.000.000 km", "650.000.000 km"],
+                dogru: 0,
+                aciklama: "55.000.000 + 550.000.000 = 605.000.000 km"
+            },
+            {
+                metin: "Yakıt tankında 900.000 L var. Mars'a inene kadar 450.000 L harcadık. Ne kadar kaldı?",
+                gezegen: "⛽",
+                secenekler: ["550.000 L", "450.000 L", "350.000 L"],
+                dogru: 1,
+                aciklama: "900.000 - 450.000 = 450.000 litre"
+            },
+            {
+                metin: "Uzay istasyonu kapasitesi 15.000 kg. Şu an 8.500 kg var. Kaç kg daha yüklenebilir?",
+                gezegen: "📦",
+                secenekler: ["7.500 kg", "5.500 kg", "6.500 kg"],
+                dogru: 2,
+                aciklama: "15.000 - 8.500 = 6.500 kg alan var"
+            },
+            {
+                metin: "Astronotun kalbi dakikada 70 atıyor. 10.000 dakikada kaç kez atar?",
+                gezegen: "❤️",
+                secenekler: ["700.000", "70.000", "7.000.000"],
+                dogru: 0,
+                aciklama: "70 × 10.000 = 700.000 atış (çarpma!)"
+            }
+        ];
+
+        let mevcutGorev = 0;
+
+        window.onload = function() {
+            gorevYukle();
+        };
+
+        /* ═══════════════════════════════════════
+           📋 GÖREV YÜKLEME FONKSİYONU
+           
+           1. Görev verilerini al
+           2. HTML öğelerini güncelle
+           3. Seçenek butonlarını oluştur
+           ═══════════════════════════════════════ */
+        function gorevYukle() {
+            // Tüm görevler tamamlandıysa sonuç göster
+            if (mevcutGorev >= gorevler.length) {
+                document.querySelector('.kokpit').innerHTML =
+                    '<h2>🏆 GÖREV TAMAMLANDI!</h2>' +
+                    '<p>Tüm galaktik rotalar hesaplandı Kaptan!</p>';
+                return; // Fonksiyondan çık
+            }
+
+            // Mevcut görevin verilerini al
+            const g = gorevler[mevcutGorev];
+
+            // HTML'i güncelle
+            document.getElementById('gorevNo').innerText = mevcutGorev + 1;
+            document.getElementById('gezegen').innerText = g.gezegen;
+            document.getElementById('soruMetni').innerText = g.metin;
+            document.getElementById('sonuc').innerText = '';
+
+            /* 🔘 BUTON OLUŞTURMA
+               alan.innerHTML = '' → Önceki butonları sil
+               forEach → Her seçenek için buton oluştur
+               appendChild → Butonu alana ekle
+            */
+            const alan = document.getElementById('secenekAlani');
+            alan.innerHTML = '';
+
+            g.secenekler.forEach(function(metin, index) {
+                const btn = document.createElement('button');
+                btn.className = 'secenek';
+                btn.innerText = metin;
+                btn.onclick = function() { cevapKontrol(index); };
+                alan.appendChild(btn);
+            });
+        }
+
+        /* ═══════════════════════════════════════
+           ✅ CEVAP KONTROL FONKSİYONU
+           
+           querySelectorAll('.secenek') →
+             Tüm .secenek sınıflı öğeleri seçer
+             NodeList (dizi benzeri) döner
+           
+           classList.add('dogru') →
+             Öğeye 'dogru' CSS sınıfını ekler
+             Bu sınıf yeşil arka plan verir
+           ═══════════════════════════════════════ */
+        function cevapKontrol(secilen) {
+            const g = gorevler[mevcutGorev];
+            const sonuc = document.getElementById('sonuc');
+            const butonlar = document.querySelectorAll('.secenek');
+
+            // Doğru butonu yeşil yap
+            butonlar[g.dogru].classList.add('dogru');
+
+            if (secilen === g.dogru) {
+                sonuc.innerText = '✅ ROTA ONAYLANDI! ' + g.aciklama;
+                sonuc.style.color = '#00ff00';
+            } else {
+                butonlar[secilen].classList.add('yanlis');
+                sonuc.innerText = '❌ HATA! Doğru: ' + g.aciklama;
+                sonuc.style.color = '#ff4444';
+            }
+
+            // Butonları devre dışı bırak
+            butonlar.forEach(function(btn) { btn.onclick = null; });
+
+            // 2.5 saniye sonra sıradaki göreve geç
+            setTimeout(function() {
+                mevcutGorev++;
+                gorevYukle();
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
+
+<!-- ════════════════════════════════════════════════
+   📝 GÖREVLER (Bu görevleri sırasıyla tamamla):
+   
+   🔵 GÖREV 1 - YENİ GÖREV EKLE:
+   gorevler dizisine şu soruyu ekle:
+   "Uzay gemisi saatte 28.000 km hızla gidiyor.
+   5 saatte kaç km yol alır?"
+   Doğru cevap: 140.000 km (28.000 × 5)
+   
+   🟢 GÖREV 2 - GEZEGENLERİ DEĞİŞTİR:
+   Her görevin gezegen emojisini değiştir.
+   Örneğin: 🌍→🌕, 🪐→⭐, ⛽→🛸
+   
+   🟡 GÖREV 3 - 3 SÜTUN YAP:
+   grid-template-columns: 1fr 1fr satırını
+   grid-template-columns: 1fr 1fr 1fr yap.
+   Seçenekler 3 sütunda görünecek.
+   
+   🔴 GÖREV 4 (İLERİ SEVİYE) - YAKıT GÖSTERGESI:
+   1. <div id="yakit"></div> ekle
+   2. let yakitMiktari = 100; tanımla
+   3. Her doğru cevapta yakitMiktari += 20
+   4. Her yanlışta yakitMiktari -= 10
+   5. Yakıt miktarını göster: "⛽ Yakıt: 100%"
+   ════════════════════════════════════════════════ -->

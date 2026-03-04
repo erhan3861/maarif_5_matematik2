@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galaktik Rota - Görev 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Exo+2:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Exo 2', sans-serif;
+            background-color: #000;
+            background-image:
+                radial-gradient(white, rgba(255, 255, 255, .2) 2px, transparent 3px),
+                radial-gradient(white, rgba(255, 255, 255, .15) 1px, transparent 2px);
+            background-size: 550px 550px, 350px 350px;
+            height: 100vh;
+            max-height: 780px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+            color: #00d2ff;
+        }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 24px;
+            background: rgba(0, 0, 0, 0.7);
+            border-bottom: 1px solid rgba(0, 210, 255, 0.3);
+            height: 54px;
+            flex-shrink: 0;
+            width: 100%;
+        }
+
+        .hud h1 {
+            font-family: 'Orbitron';
+            margin: 0;
+            color: #00d2ff;
+            font-size: 1.2rem;
+        }
+
+        .hud-btn {
+            background: rgba(0, 210, 255, 0.1);
+            border: 1px solid #00d2ff;
+            color: #00d2ff;
+            padding: 4px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Orbitron';
+            font-size: 0.85rem;
+        }
+
+        .hud-btn:hover {
+            background: #00d2ff;
+            color: #000;
+        }
+
+        .btn-code {
+            border-color: #ffcc00;
+            color: #ffcc00;
+        }
+
+        .btn-code:hover {
+            background: #ffcc00;
+            color: #000;
+        }
+
+        .stage {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            width: 90%;
+            max-width: 850px;
+        }
+
+        .cockpit-panel {
+            width: 100%;
+            background: rgba(10, 20, 40, 0.85);
+            border: 2px solid #00d2ff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.15);
+            text-align: center;
+            position: relative;
+        }
+
+        .cockpit-panel::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            border: 1px dashed rgba(0, 210, 255, 0.3);
+            pointer-events: none;
+        }
+
+        .mission-header {
+            font-family: 'Orbitron';
+            color: #ffcc00;
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .screen-display {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #333;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #fff;
+        }
+
+        .planet-icon {
+            font-size: 3rem;
+            margin-bottom: 8px;
+            animation: float 3s infinite ease-in-out;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-10px)
+            }
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .cmd-btn {
+            background: rgba(0, 210, 255, 0.1);
+            border: 1px solid #00d2ff;
+            color: #00d2ff;
+            padding: 12px;
+            font-size: 1rem;
+            font-family: 'Exo 2';
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            clip-path: polygon(10% 0, 100% 0, 100% 90%, 90% 100%, 0 100%, 0 10%);
+        }
+
+        .cmd-btn:hover {
+            background: #00d2ff;
+            color: #000;
+            transform: scale(1.02);
+        }
+
+        .feedback-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            color: white;
+            border-radius: 13px;
+        }
+
+        .discovery-bubble {
+            background: rgba(241, 196, 15, 0.15);
+            border: 1px solid rgba(241, 196, 15, 0.4);
+            border-left: 4px solid #f1c40f;
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: #f1c40f;
+            font-size: 0.82rem;
+            font-weight: 600;
+            width: 100%;
+            text-align: center;
+            margin-top: 5px;
+            opacity: 0;
+            animation: bubbleFadeIn 0.8s ease forwards;
+        }
+
+        @keyframes bubbleFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(10px)
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-box {
+            background: #0d1117;
+            border: 1px solid #00d2ff;
+            color: #c9d1d9;
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #8395a7;
+            background: none;
+            border: none;
+        }
+
+        .res-btn {
+            margin-top: 15px;
+            background: #00d2ff;
+            border: none;
+            padding: 8px 30px;
+            color: #000;
+            font-family: 'Orbitron';
+            font-size: 0.9rem;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .secret-letter {
+            font-size: 2rem;
+            color: #f1c40f;
+            font-family: 'Orbitron';
+            background: rgba(241, 196, 15, 0.1);
+            border: 2px dashed #f1c40f;
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hud">
+        <button class="hud-btn" onclick="menuyeDon()">❮ MENÜ</button>
+        <h1>GALAKTİK ROTA</h1>
+        <div style="display:flex; gap:8px;">
+            <button class="hud-btn" onclick="openModal('missionModal')">📜 GÖREV</button>
+            <button class="hud-btn btn-code" onclick="openModal('codeModal')">💻 KODLA</button>
+            <button class="hud-btn" onclick="toggleFullScreen()" id="screenBtn">⛶</button>
+        </div>
+    </div>
+
+    <div class="stage">
+        <div class="cockpit-panel">
+            <div class="mission-header">GÖREV: <span id="mission-id">1</span></div>
+            <div class="screen-display">
+                <div class="planet-icon" id="planet-icon">🌍</div>
+                <div id="question-text">Bağlantı Kuruluyor...</div>
+            </div>
+            <div class="options-grid" id="options-area"></div>
+            <div class="feedback-overlay" id="feedback">
+                <h1 id="fb-title" style="font-family:'Orbitron'; font-size:2rem;"></h1>
+                <p id="fb-msg" style="font-size:1rem; max-width:80%;"></p>
+                <button class="cmd-btn" onclick="nextLevel()"
+                    style="margin-top:15px; background:#00d2ff; color:black; clip-path:none; border-radius:8px;">Sonraki
+                    Görev ▶</button>
+            </div>
+        </div>
+        <div id="discoveryArea"></div>
+    </div>
+
+    <div class="modal" id="missionModal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeModal('missionModal')">&times;</button>
+            <h2 style="color:#00d2ff; margin-top:0; font-size:1.2rem;">GÖREV TALİMATI</h2>
+            <div
+                style="background:rgba(255,255,255,0.05); padding:10px; border-radius:10px; text-align:left; margin-bottom:10px; border-left:4px solid #00d2ff;">
+                <p style="font-size:0.8rem; margin:0; color:#bdc3c7;"><b>Kazanım (MAT.5.1.2):</b> Doğal sayılar ve
+                    işlemler içeren gerçek yaşam problemlerini çözebilme.</p>
+            </div>
+            <p style="font-size:0.85rem; line-height:1.4;">Uzay yolculuğunda mesafe, yakıt ve kargo hesaplarını yap!</p>
+        </div>
+    </div>
+
+    <div class="modal" id="codeModal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeModal('codeModal')">&times;</button>
+            <h2 style="color:#ffcc00; margin-top:0; font-size:1.2rem;">KOD LABORATUVARI</h2>
+            <p style="font-size:0.8rem;">"Kodu Kopyala" butonuna bas ve Talent14 editörüne yapıştır!</p>
+            <div style="display:flex; justify-content:center; gap:10px; margin-top:15px;">
+                <button id="copyBtn" class="hud-btn btn-code" onclick="copyStudentCode()"
+                    style="padding:10px 15px; font-weight:bold;">📄 KODU KOPYALA</button>
+                <a href="https://app.talent14.com/codeEditor" target="_blank" class="hud-btn btn-code"
+                    style="padding:10px 15px; background:#ffcc00; color:#000; font-weight:bold;">💻 EDİTÖRDE DENE</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-box">
+            <div style="font-size:3rem;">🚀</div>
+            <h2 style="color:#00d2ff; font-size:1.2rem;">GÖREV TAMAMLANDI!</h2>
+            <p style="font-size:0.85rem;">Tüm galaktik rotalar hesaplandı Kaptan!</p>
+            <div
+                style="background:rgba(0,210,255,0.1); padding:10px; border-radius:8px; border-left:4px solid #00d2ff; text-align:left; margin:10px 0;">
+                <p style="font-size:0.8rem; margin:0; color:#bdc3c7;">📌 <b>Keşif:</b> Uzay mesafelerini hesaplamak için
+                    toplama, çıkarma ve çarpma işlemlerini kullandın!</p>
+            </div>
+            <div
+                style="background:rgba(241,196,15,0.1); padding:10px; border-radius:8px; border-left:4px solid #f1c40f; text-align:left; margin:10px 0;">
+                <p style="font-size:0.8rem; margin:0; color:#f1c40f;">💡 <b>Günlük Hayat:</b> NASA mühendisleri de bu
+                    tür hesaplamaları her gün yapar!</p>
+            </div>
+            <div style="margin-top:10px;">
+                <div style="font-size:0.8rem; color:#8395a7;">GİZLİ ŞİFRE HARFİNİ BULDUN!</div>
+                <div class="secret-letter">T</div>
+            </div><br>
+            <button class="res-btn" onclick="gorevTamamDon()">MENÜYE DÖN</button>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function menuyeDon() {
+            if (window.parent && window.parent !== window) window.parent.postMessage({ tip: 'MENUYE_DON' }, '*');
+            else window.location.href = 'index.html';
+        }
+        function gorevTamamDon() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ tip: 'GOREV_TAMAM', id: 3, harf: 'T' }, '*');
+                setTimeout(() => menuyeDon(), 300);
+            } else window.location.href = 'index.html';
+        }
+        function copyStudentCode() {
+            const btn = document.getElementById('copyBtn'); btn.innerHTML = "⌛...";
+            fetch('ogrenci_kodu3.txt').then(r => r.text()).then(kod => {
+                if (navigator.clipboard && window.isSecureContext && window.parent === window) return navigator.clipboard.writeText(kod);
+                else { const ta = document.createElement('textarea'); ta.value = kod; ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+            }).then(() => { btn.innerHTML = "✓ TAMAM"; btn.style.background = "#2ecc71"; setTimeout(() => { btn.innerHTML = "📄 KODU KOPYALA"; btn.style.background = "transparent"; }, 2000); })
+                .catch(() => alert("Dosya bulunamadı!"));
+        }
+        function showDiscovery(text) { document.getElementById('discoveryArea').innerHTML = `<div class="discovery-bubble">${text}</div>`; }
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e => { });
+            else document.exitFullscreen();
+        }
+        document.addEventListener('fullscreenchange', () => {
+            document.getElementById('screenBtn').innerText = document.fullscreenElement ? '↙' : '⛶';
+        });
+
+        // === OYUN MANTIĞI (KORUNDU) ===
+        const missions = [
+            { text: "Dünya'dan Mars'a mesafe 55.000.000 km. Mars'tan Jüpiter'e 550.000.000 km daha yolumuz var. Toplam yol kaç km?", icon: "🪐", options: ["605.000.000 km", "505.000.000 km", "650.000.000 km", "60.500.000 km"], correct: 0, feedback: "Doğru! 55M + 550M = 605M km." },
+            { text: "Yakıt tankımızda 900.000 litre yakıt var. Mars'a inene kadar 450.000 litresini harcadık. Depoda ne kadar kaldı?", icon: "⛽", options: ["550.000 L", "450.000 L", "350.000 L", "400.000 L"], correct: 1, feedback: "Harika! 900K - 450K = 450K litre." },
+            { text: "Satürn'e iki rota var. Rota A: 1.400.000.000 km. Rota B: 1.250.000.000 km. Hangi rota daha KISA?", icon: "🌌", options: ["Rota A (1.4 Milyar)", "Rota B (1.25 Milyar)"], correct: 1, feedback: "Rota B daha kısa! Yakıt tasarrufu sağladık." },
+            { text: "Uzay istasyonuna kargo taşıyoruz. Gemi kapasitesi 15.000 kg. Şu an 8.500 kg yük var. Kaç kg daha alabiliriz?", icon: "📦", options: ["7.500 kg", "5.500 kg", "6.500 kg", "8.000 kg"], correct: 2, feedback: "15.000 - 8.500 = 6.500 kg alan var." },
+            { text: "Astronotun kalbi dakikada 70 kez atıyor. 10.000 dakikalık uykuda kalbi kaç kez atar?", icon: "❤️", options: ["700.000", "70.000", "7.000", "7.000.000"], correct: 0, feedback: "70 × 10.000 = 700.000 kez atar!" }
+        ];
+
+        let currentIdx = 0;
+        window.onload = function () { loadMission(); showDiscovery("💡 Uzay mesafelerini hesapla Kaptan!"); };
+
+        function loadMission() {
+            if (currentIdx >= missions.length) { openModal('resultModal'); return; }
+            const data = missions[currentIdx];
+            document.getElementById('mission-id').innerText = currentIdx + 1;
+            document.getElementById('planet-icon').innerText = data.icon;
+            document.getElementById('question-text').innerText = data.text;
+            document.getElementById('feedback').style.display = 'none';
+            const container = document.getElementById('options-area');
+            container.innerHTML = '';
+            data.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'cmd-btn'; btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex) {
+            const data = missions[currentIdx];
+            const fb = document.getElementById('feedback');
+            const title = document.getElementById('fb-title');
+            const msg = document.getElementById('fb-msg');
+            if (selectedIndex === data.correct) {
+                title.innerText = "ROTA ONAYLANDI"; title.style.color = "#00ff00";
+                msg.innerText = data.feedback;
+                showDiscovery("🎯 " + data.feedback);
+                const btn = fb.querySelector('button');
+                btn.innerText = "Sonraki Görev ▶"; btn.onclick = nextLevel;
+            } else {
+                title.innerText = "HESAPLAMA HATASI"; title.style.color = "#ff4444";
+                msg.innerText = "Navigasyon cevabı reddetti. Tekrar dene.";
+                showDiscovery("🤔 Sayıları tekrar kontrol et!");
+                const btn = fb.querySelector('button');
+                btn.innerText = "Tekrar Dene ↺"; btn.onclick = () => { fb.style.display = 'none'; };
+            }
+            fb.style.display = 'flex';
+        }
+
+        function nextLevel() { currentIdx++; loadMission(); }
+    </script>
+</body>
+
+</html>
